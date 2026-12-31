@@ -375,6 +375,8 @@
   const list = $('[data-comanda-list]', comanda);
   const countEl = $('[data-comanda-count]', comanda);
   const totalEl = $('[data-comanda-total]', comanda);
+  const titleEl = $('[data-comanda-title]', comanda);
+  const subEl = $('[data-comanda-sub]', comanda);
   const SIZE = { normale: '', maxi: 'maxi', unico: '' };
 
   const TTL = 8 * 60 * 60 * 1000; // la comanda vale per una serata
@@ -436,10 +438,13 @@
   function render(writeKey) {
     const qty = order.reduce((s, l) => s + l.qty, 0);
     const total = order.reduce((s, l) => s + l.qty * l.price, 0);
-    comanda.hidden = qty === 0;
-    document.body.classList.toggle('has-comanda', qty > 0);
-    document.documentElement.classList.toggle('has-comanda', qty > 0);
-    if (qty === 0) setOpen(false);
+    // Vuota, la barra spiega come si usa; dal primo tocco diventa il conto
+    const empty = qty === 0;
+    if (comanda.classList.contains('is-empty') && !empty) comanda.classList.add('is-nata');
+    comanda.classList.toggle('is-empty', empty);
+    titleEl.textContent = empty ? 'Fai la tua comanda' : 'La tua comanda';
+    subEl.textContent = empty ? 'Tocca un prezzo per iniziare.' : 'Promemoria, non inviata';
+    setOpen(!empty && !panel.hidden);
     countEl.innerHTML = `<span class="comanda__n">${qty}</span><span class="vh">${qty === 1 ? ' voce' : ' voci'}</span>`;
     totalEl.textContent = `${euro(total)} €`;
     const isOpen = !panel.hidden;
@@ -460,10 +465,13 @@
       if (isOpen && line.key === writeKey) write(li.querySelector('.c-line__what'));
     });
     syncButtons();
+    makeRoom();
   }
 
   function setOpen(open) {
-    toggle.setAttribute('aria-expanded', String(open));
+    // Da vuota non c'è niente da aprire: il pulsante mostra solo come si fa
+    if (order.length) toggle.setAttribute('aria-expanded', String(open));
+    else toggle.removeAttribute('aria-expanded');
     panel.hidden = !open;
   }
 
@@ -471,6 +479,7 @@
     const line = order.find((l) => l.key === key);
     if (line) line.qty += 1;
     else order.push({ key, name, size, price, qty: 1 });
+    $$('.price.is-demo').forEach((x) => x.classList.remove('is-demo'));
     save();
     render(key);
     const l = order.find((x) => x.key === key);
@@ -500,18 +509,44 @@
       const key = dec.dataset.dec;
       change(key, -1);
       // Se la riga sparisce, il focus va sul pulsante della comanda
-      if (!order.find((l) => l.key === key)) (order.length ? toggle : $('#menu-title')).focus?.();
+      if (!order.find((l) => l.key === key)) toggle.focus();
     }
   });
 
-  toggle.addEventListener('click', () => setOpen(toggle.getAttribute('aria-expanded') !== 'true'));
+  // Comanda vuota: cerchia per un attimo il primo prezzo che si vede, così si capisce il gesto
+  let demoTimer;
+  function demo() {
+    const tabsBottom = $('.tabs').getBoundingClientRect().bottom;
+    const visible = () => [...buttons.values()].find((b) => {
+      const r = b.getBoundingClientRect();
+      return r.height && r.top > tabsBottom + 48 && r.bottom < comanda.getBoundingClientRect().top;
+    });
+    const run = (b) => {
+      if (!b || order.length) return;
+      clearTimeout(demoTimer);
+      $$('.price.is-demo').forEach((x) => x.classList.remove('is-demo'));
+      b.classList.add('is-demo');
+      demoTimer = setTimeout(() => b.classList.remove('is-demo'), 1800);
+    };
+    announce('Tocca il prezzo di una voce del menu per aggiungerla alla comanda.');
+    const now = visible();
+    if (now) { run(now); return; }
+    const first = [...buttons.values()].find((b) => b.getClientRects().length);
+    if (!first) return;
+    first.closest('.item').scrollIntoView({ block: 'start' });
+    setTimeout(() => run(first), 700);
+  }
+
+  toggle.addEventListener('click', () => {
+    if (order.length) setOpen(toggle.getAttribute('aria-expanded') !== 'true');
+    else demo();
+  });
   $('[data-comanda-clear]', comanda).addEventListener('click', () => {
     order = [];
     save();
     render();
     announce('Comanda svuotata');
-    $('#menu-title').setAttribute('tabindex', '-1');
-    $('#menu-title').focus();
+    toggle.focus();
   });
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && toggle.getAttribute('aria-expanded') === 'true') {
@@ -520,7 +555,18 @@
     }
   });
 
-  const hint = $('[data-hint]');
-  if (hint) hint.hidden = false;
+  // Sul computer la barra vuota non deve coprire ricerca e filtri appena si apre la pagina
+  const chips = $('.chips');
+  const wide = window.matchMedia('(min-width: 1024px)');
+  const makeRoom = () => {
+    const covers = wide.matches && !order.length && chips && chips.getBoundingClientRect().bottom > window.innerHeight - 112;
+    comanda.classList.toggle('is-attesa', Boolean(covers));
+  };
+  window.addEventListener('scroll', makeRoom, { passive: true });
+  window.addEventListener('resize', makeRoom, { passive: true });
+
+  comanda.hidden = false;
+  document.body.classList.add('has-comanda');
+  document.documentElement.classList.add('has-comanda');
   render();
 })();

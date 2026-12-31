@@ -101,11 +101,9 @@ function renderSection(section) {
             ${section.lead ? `<p class="msec__lead">${esc(section.lead)}${section.note ? ` ${esc(section.note)}` : ''}</p>` : (section.note ? `<p class="msec__lead">${esc(section.note)}</p>` : '')}
           </div>`;
   const isPizze = section.id === 'pizze';
-  // Il suggerimento sta nella cella libera dell'intestazione prezzi: zero righe in più prima dei piatti.
-  const hint = `<span class="hint" data-hint hidden><svg class="hint__ring" viewBox="0 0 40 22" aria-hidden="true"><path d="M33 4.5C27 1.3 10.5 1.6 4.6 6.4c-5.4 4.4 1.2 11.6 13.6 12.3 9.8.6 19.3-2.7 19.6-7.9.2-3.2-4-5.8-9.8-6.6"/></svg>Tocca un prezzo per segnarlo</span>`;
   const cols = two
     ? `
-          <div class="cols" aria-hidden="true">${isPizze ? hint : '<span></span>'}<span>${esc(section.sizes[0])}</span><span>${esc(section.sizes[1])}</span></div>`
+          <div class="cols" aria-hidden="true"><span></span><span>${esc(section.sizes[0])}</span><span>${esc(section.sizes[1])}</span></div>`
     : '';
   const empty = `
           <div class="empty" data-finder-empty hidden>

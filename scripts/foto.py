@@ -129,6 +129,17 @@ def pizza(nome, path):
     return "ok" + (": attenzione, " + "; ".join(note) if note else "")
 
 
+def banco(path):
+    """Le tre pizze nel cartone accanto a «Chiamale per nome»: un filo di calore e due misure."""
+    im = ImageOps.exif_transpose(Image.open(path)).convert("RGB")
+    im = ImageOps.fit(im, (1440, 1920), Image.LANCZOS)
+    r, g, b = im.split()
+    im = Image.merge("RGB", (r.point(lambda v: min(255, round(v * 1.035))), g, b.point(lambda v: round(v * 0.94))))
+    for s in (1440, 960, 480):
+        im.resize((s, s * 4 // 3), Image.LANCZOS).save(os.path.join(OUT, f"banco-{s}.webp"), quality=80, method=6)
+    return "ok"
+
+
 def scena(nome, path):
     im = ImageOps.exif_transpose(Image.open(path)).convert("RGB")
     if nome in STRINGI:
@@ -243,6 +254,9 @@ def main():
     for nome in filter(scelto, DISEGNI):
         p = trova(nome)
         print(f"{nome:12} {disegno(nome, p) if p else 'manca ancora'}")
+    if scelto("banco"):
+        p = trova("banco")
+        print(f"{'banco':12} {banco(p) if p else 'manca ancora'}")
     if scelto("volano"):
         p = trova("volano")
         esito = volano(p) if p else "manca ancora"

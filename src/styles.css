@@ -1709,30 +1709,6 @@ input {
   color: var(--gold);
 }
 
-.hint {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 13px;
-  font-weight: 450;
-  font-stretch: 100%;
-  letter-spacing: 0;
-  line-height: 16px;
-  text-align: left;
-  text-transform: none;
-  color: var(--muted);
-}
-
-.hint__ring {
-  width: 28px;
-  height: 16px;
-  flex: none;
-  fill: none;
-  stroke: var(--red);
-  stroke-width: 2.4;
-  stroke-linecap: round;
-}
-
 /* Voci */
 .msec:not(.msec--pizze) .items {
   margin-top: var(--s-3);
@@ -2286,7 +2262,6 @@ button.price:hover .price__n,
   .topbar,
   .tabs,
   .finder,
-  .hint,
   .comanda,
   .foot,
   .skip {

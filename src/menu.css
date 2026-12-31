@@ -124,6 +124,305 @@ html {
   color: var(--inchiostro);
 }
 
+/* ---------- I prezzi sono bottoni ---------- */
+
+.cols > span:not(:first-child) {
+  text-align: center;
+}
+
+.price {
+  justify-content: center;
+  align-items: center;
+  min-height: 32px;
+}
+
+button.price {
+  height: 40px;
+  margin-block: -4px;
+  padding: 0;
+  border-radius: 20px;
+  background: rgb(255 248 234 / 0.12);
+  transition: background-color 0.2s ease, scale 0.2s ease;
+}
+
+button.price:hover {
+  background: rgb(255 248 234 / 0.22);
+}
+
+button.price:active {
+  scale: 0.94;
+}
+
+button.price .price__n {
+  line-height: 24px;
+}
+
+button.price:hover .price__n,
+.price.is-on .price__n,
+.price.is-demo .price__n {
+  color: var(--cartone);
+}
+
+/* Toccato: il bottone sparisce e resta il cerchio a penna */
+button.price.is-on,
+button.price.is-demo {
+  background: none;
+}
+
+.price__ring {
+  stroke: var(--cartone);
+  stroke-width: 3;
+}
+
+.price.is-demo .price__ring {
+  visibility: visible;
+}
+
+.price.is-demo .price__ring path {
+  stroke-dashoffset: 0;
+}
+
+.price__qty {
+  top: -8px;
+  right: -8px;
+  min-width: 24px;
+  height: 24px;
+  font-size: 14px;
+}
+
+.price__qty:not(:empty) {
+  background: var(--farina);
+  color: var(--inchiostro);
+}
+
+.item--house button.price {
+  background: rgb(36 17 10 / 0.12);
+}
+
+.item--house button.price:hover {
+  background: rgb(36 17 10 / 0.2);
+}
+
+.item--house button.price.is-on,
+.item--house button.price.is-demo {
+  background: none;
+}
+
+.item--house button.price .price__n {
+  color: var(--inchiostro);
+}
+
+.item--house .price__ring {
+  stroke: var(--inchiostro);
+}
+
+@media (max-width: 359px) {
+  .item__name,
+  .msec--plain .item__name {
+    font-size: 21px;
+  }
+}
+
+/* ---------- La comanda, color cartone ---------- */
+
+.comanda {
+  --muted: var(--inchiostro);
+  --gold: var(--inchiostro);
+  --basil: var(--inchiostro);
+  --ember: var(--inchiostro);
+  --line: rgb(36 17 10 / 0.24);
+  color: var(--inchiostro);
+}
+
+.comanda__sheet {
+  background: var(--cartone);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.4);
+  container-type: inline-size;
+}
+
+.comanda button {
+  color: inherit;
+}
+
+.comanda__bar {
+  height: auto;
+  min-height: 72px;
+  padding-block: 8px;
+}
+
+.comanda__sum {
+  gap: 12px;
+}
+
+.comanda__title {
+  font-stretch: 100%;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.comanda__title > span {
+  font-size: 20px;
+  line-height: 28px;
+  white-space: nowrap;
+}
+
+.comanda__title small {
+  margin-top: 0;
+  font-size: 15px;
+  line-height: 20px;
+}
+
+.comanda__total {
+  font-size: 20px;
+  white-space: nowrap;
+}
+
+.comanda__n {
+  min-width: 28px;
+  height: 28px;
+  background: var(--inchiostro);
+  color: var(--farina);
+  font-size: 16px;
+}
+
+.c-line__what {
+  font-stretch: 100%;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.comanda__hint {
+  font-size: 15px;
+}
+
+/* Il prezzo che si cerchia da solo: compare solo finché la comanda è vuota */
+.comanda__prova {
+  position: relative;
+  display: none;
+  flex: none;
+  width: 64px;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 40px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.comanda__prova svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  fill: none;
+  stroke: var(--pomodoro);
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+.comanda__prova path {
+  vector-effect: non-scaling-stroke;
+  stroke-dasharray: 100;
+}
+
+.comanda.is-empty .comanda__prova {
+  display: block;
+}
+
+.comanda.is-empty .comanda__sum,
+.comanda.is-empty .comanda__chev {
+  display: none;
+}
+
+@container (max-width: 335px) {
+  .comanda__bar {
+    gap: 8px;
+  }
+
+  .comanda__sum {
+    gap: 8px;
+  }
+
+  .comanda__title > span {
+    font-size: 17px;
+  }
+
+  .comanda__total {
+    font-size: 18px;
+  }
+
+  .comanda__prova {
+    width: 56px;
+    font-size: 16px;
+  }
+
+  .comanda__chev {
+    display: none;
+  }
+}
+
+/* Sul computer sta sotto la colonna dei filtri: non copre mai l'elenco */
+@media (min-width: 1024px) {
+  .comanda {
+    padding-inline: max(var(--margin), calc((100% - var(--max)) / 2));
+    padding-bottom: 24px;
+  }
+
+  .comanda__sheet {
+    width: calc((100% + var(--gutter)) / 3 - var(--gutter));
+    min-width: 288px;
+    margin-inline: 0;
+  }
+
+  /* Vuota, aspetta che ricerca e filtri siano fuori dalla sua strada */
+  .comanda.is-empty {
+    transition: opacity 0.25s ease, visibility 0.25s;
+  }
+
+  .comanda.is-attesa {
+    opacity: 0;
+    visibility: hidden;
+  }
+
+  .menu__head .display {
+    font-size: min(10.5vw, 128px);
+  }
+}
+
+/* Telefono in orizzontale: lo spazio serve al menu */
+@media (max-height: 479px) {
+  .comanda.is-empty {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .comanda.is-empty .comanda__prova path {
+    animation: cerchia 2s 0.9s 2 both;
+  }
+
+  .comanda.is-nata .comanda__n {
+    animation: salta 0.45s cubic-bezier(0.3, 1.8, 0.5, 1);
+  }
+}
+
+@keyframes cerchia {
+  from {
+    stroke-dashoffset: 100;
+  }
+
+  40%,
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes salta {
+  from {
+    scale: 0.4;
+  }
+}
+
 .order-box {
   background: var(--cartone);
   color: var(--inchiostro);
