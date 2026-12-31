@@ -547,7 +547,16 @@ function renderPage(page) {
     if (v === undefined) throw new Error(`Valore mancante: ${k}`);
     return esc(v);
   });
-  return html.replace(/\n\s*<!--(?!\[)[\s\S]*?-->/g, '');
+  return html
+    .replace(/\n\s*<!--(?!\[)[\s\S]*?-->/g, '')
+    // Impronta del file nell'indirizzo: se una foto cambia, il browser non mostra quella in memoria
+    .replace(/assets\/([\w-]+\/[\w-]+\.webp)(?!\?)/g, (url, file) => `${url}?v=${impronta(file)}`);
+}
+
+const impronte = new Map();
+function impronta(file) {
+  if (!impronte.has(file)) impronte.set(file, createHash('sha1').update(readFileSync(join(SRC, 'assets', file))).digest('hex').slice(0, 8));
+  return impronte.get(file);
 }
 
 rmSync(DIST, { recursive: true, force: true });
