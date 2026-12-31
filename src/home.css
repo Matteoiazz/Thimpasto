@@ -229,12 +229,19 @@ a {
   gap: 16px;
 }
 
+/* Se il nome non ci sta (telefoni stretti, caratteri ingranditi) scende sotto e sparisce: resta il logo */
 .marca {
   display: inline-flex;
+  flex-wrap: wrap;
   align-items: center;
+  align-content: flex-start;
   gap: 8px;
+  min-width: 48px;
+  height: 48px;
+  overflow: hidden;
+  overflow: visible clip;
   font-size: 28px;
-  line-height: 40px;
+  line-height: 48px;
   text-decoration: none;
 }
 
@@ -246,6 +253,7 @@ a {
 
 .vie {
   display: flex;
+  flex-shrink: 0;
   align-items: center;
   gap: 24px;
   font-weight: 700;
@@ -458,6 +466,7 @@ a {
 
 .scelte {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
@@ -722,7 +731,9 @@ a {
   }
 
   .marca {
+    height: 56px;
     font-size: 32px;
+    line-height: 56px;
   }
 
   .marca img {
@@ -863,16 +874,31 @@ a {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 16px;
   height: 64px;
 }
 
 .barra .marca {
+  min-width: 40px;
+  height: 40px;
   font-size: 24px;
+  line-height: 40px;
 }
 
 .barra .marca img {
   width: 40px;
   height: 40px;
+}
+
+@media (max-width: 389px) {
+  .barra .marca {
+    font-size: 22px;
+  }
+
+  .barra .vie {
+    gap: 16px;
+    font-size: 16px;
+  }
 }
 
 /* ---------- 2 · Io t'impasto: una frase sola, con le foto dentro ---------- */
@@ -1427,7 +1453,7 @@ a {
   /* il numero è largo 7,2 volte il suo corpo: così riempie la riga, margini esclusi */
   font-size: min(calc((100vw - 2 * var(--lato)) / 7.4), 190px);
   line-height: 1.1;
-  white-space: nowrap;
+  text-wrap: balance; /* con i caratteri ingranditi va a capo, non allarga la pagina */
   text-decoration: none;
 }
 

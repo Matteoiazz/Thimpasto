@@ -124,6 +124,24 @@ html {
   color: var(--inchiostro);
 }
 
+/* L'indirizzo nel bottone va a capo se non ci sta, e il nome in fondo non supera lo schermo */
+@media (max-width: 767px) {
+  .foot__mark {
+    max-width: 100%;
+    overflow: hidden;
+  }
+
+  .foot__inner > * {
+    min-width: 0;
+  }
+
+  .order-box__actions .btn {
+    min-width: 0;
+    padding-block: 8px;
+    white-space: normal;
+  }
+}
+
 /* ---------- Ricerca senza risultati ---------- */
 
 .empty__title {
