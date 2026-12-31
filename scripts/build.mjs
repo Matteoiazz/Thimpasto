@@ -123,14 +123,14 @@ function renderItem(section, item) {
   const two = Array.isArray(section.sizes);
   const tags = section.id === 'pizze' ? pizzaTags(item) : [];
   const text = norm([item.name, ...(item.ingredients || []).flatMap((i) => [i, SINONIMI[i.toLowerCase()] || ''])].join(' ')).replace(/\s+/g, ' ');
-  const foto = section.id === 'pizze' && vetrina.find((v) => v.vera && v.name === item.name);
+  const foto = section.id === 'pizze' && hasFoto(slug(item.name)) && slug(item.name);
   const cls = ['item', two ? 'item--two' : 'item--one', item.house ? 'item--house' : ''].filter(Boolean).join(' ');
   const name = typo(item.name);
   const prices = two
     ? priceCell(item, 'normale', item.price, name) + priceCell(item, 'maxi', item.maxi, name)
     : priceCell(item, 'unico', item.price, name);
   return `
-            <li class="${cls}" id="${id}" data-id="${id}" data-name="${esc(name)}"${foto ? ` data-foto="../assets/pizze/${foto.file}-960.webp"` : ''}${section.id === 'pizze' ? ` data-strati="${strati(item).join(' ')}"` : ''}${tags.length ? ` data-tags="${tags.join(' ')}"` : ''} data-text="${esc(text)}">
+            <li class="${cls}" id="${id}" data-id="${id}" data-name="${esc(name)}"${foto ? ` data-foto="../assets/pizze/${foto}-960.webp"` : ''}${section.id === 'pizze' ? ` data-strati="${strati(item).join(' ')}"` : ''}${tags.length ? ` data-tags="${tags.join(' ')}"` : ''} data-text="${esc(text)}">
               <div class="item__text">
                 <p class="item__name">${esc(name)}${item.house ? ' <span class="item__tag">porta il nostro nome</span>' : ''}</p>
                 ${ings.length ? `<p class="item__ing">${esc(ings.join(', '))}</p>` : ''}

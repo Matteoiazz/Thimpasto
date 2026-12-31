@@ -27,9 +27,19 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.join(ROOT, "_source", "generate")
 ASSETS = os.path.join(ROOT, "src", "assets")
 OUT = os.path.join(ASSETS, "pizze")
-PIZZE = ("thimpasto", "primavera", "valentina", "zuccosa")
-# Thimpasto e Zuccosa sono nate dalla stessa crosta: girandone una non si nota
-GIRA = {"thimpasto": 150}
+# le quattro della home più tutte le altre del menu, che servono alla roulette
+PIZZE = ("thimpasto", "primavera", "valentina", "zuccosa",
+         "margherita", "marinara", "acciughe", "cardinale", "nonna-elvira", "salame", "mattia", "2-0",
+         "carletto", "capricciosa", "callipo", "siciliana", "thimoty", "reginella", "focaccia", "girasole",
+         "patate", "bro", "cece", "4-formaggi", "marano", "renee", "vegetariana", "botte-donato", "spensierata")
+# molte sono nate dalla stessa crosta, con la bruciatura nello stesso punto: ognuna è girata
+# di un tanto diverso, così nella roulette non si nota
+GIRA = {"thimpasto": 150, "marinara": 200, "acciughe": 75, "cardinale": 290, "nonna-elvira": 130, "salame": 235,
+        "mattia": 40, "2-0": 165, "carletto": 260, "capricciosa": 110, "callipo": 325, "siciliana": 215, "thimoty": 95,
+        "girasole": 180, "patate": 55, "bro": 250, "cece": 140, "4-formaggi": 300, "renee": 20, "vegetariana": 205,
+        "botte-donato": 120, "spensierata": 275}
+# sotto queste è rimasto un filo di piatto, grigio perché sta in ombra
+PIATTO = ("bro", "girasole", "reginella", "spensierata")
 SCENE = ("impasto", "ingredienti", "forno")
 # la fotina è larga quanto un pollice: qui si stringe su pochi pezzi riconoscibili (sinistra, alto, destra, basso)
 STRINGI = {"ingredienti": (0.25, 0.23, 0.73, 0.52)}
@@ -52,7 +62,7 @@ def trova(nome):
     return None
 
 
-def sagoma(im):
+def sagoma(im, piatto=False):
     """Maschera della pizza. La crosta ha grana, mentre sfondo e ombra sono lisci:
     il colore da solo non basta, perché sotto la crosta l'ombra prende una tinta calda."""
     s = 1024 / max(im.size)
@@ -89,7 +99,10 @@ def sagoma(im):
     q = np.asarray(q.filter(ImageFilter.MinFilter(9))) > 0
     # attorno a bruciature e foglie resta un filo di sfondo: si sbuccia il bordo finché ha quel colore
     n = np.asarray(k.filter(ImageFilter.GaussianBlur(0.7))).astype(float)
-    grigio = (np.abs(n / (n.sum(2, keepdims=True) + 1e-6) - fondo / fondo.sum()).sum(2) < 0.04) & (n.mean(2) > 90)
+    tinta, luce = np.abs(n / (n.sum(2, keepdims=True) + 1e-6) - fondo / fondo.sum()).sum(2), n.mean(2)
+    grigio = (tinta < 0.04) & (luce > 90)
+    if piatto:
+        grigio |= ((tinta < 0.15) & (luce > 62) & (luce < 100)) | ((tinta < 0.125) & (luce > 55) & (luce < 130))
     for _ in range(24):
         fuori = np.pad(~q, 1, constant_values=True)
         orlo = q & (fuori[:-2, 1:-1] | fuori[2:, 1:-1] | fuori[1:-1, :-2] | fuori[1:-1, 2:])
@@ -106,7 +119,7 @@ def pizza(nome, path):
     im = ImageOps.exif_transpose(Image.open(path)).convert("RGBA")
     alfa = im.getchannel("A")
     if alfa.getextrema()[0] > 250:
-        alfa = sagoma(im)
+        alfa = sagoma(im, nome in PIATTO)
         if alfa is None:
             return "non riesco a separarla dallo sfondo: serve uno sfondo grigio uniforme"
     box = alfa.point(lambda v: 255 if v > 40 else 0).getbbox()
