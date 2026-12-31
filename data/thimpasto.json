@@ -7,7 +7,7 @@
     "confirmed": false,
     "lang": "it-IT",
     "title": "Thimpasto · Pizzeria a Casole Bruzio",
-    "description": "Pizzeria Thimpasto a Casole Bruzio (CS): pizza cotta nel forno a legna, asporto e consegna a domicilio gratuita. Menu completo con prezzi. Ordina al 351 370 6635."
+    "description": "Pizzeria con forno a legna a Casole Bruzio, Casali del Manco (Cosenza). Menu con i prezzi, asporto e domicilio gratuito. Ordina al 351 370 6635."
   },
 
   "business": {
@@ -51,6 +51,8 @@
       { "day": 6, "open": "18:00", "close": "23:30" },
       { "day": 0, "open": "18:00", "close": "23:30" }
     ],
+    "_special": "Festivi, ferie e orari diversi dal solito. Chiuso: { \"from\": \"2027-08-10\", \"to\": \"2027-08-20\", \"closed\": true }. Orario diverso: { \"from\": \"2027-12-24\", \"open\": \"18:00\", \"close\": \"21:00\" }.",
+    "special": [],
     "timezone": "Europe/Rome"
   },
 
@@ -123,7 +125,7 @@
           { "name": "Carletto", "ingredients": ["pomodoro", "mozzarella", "cotto", "funghi champignon", "patate", "olive nere"], "price": 6.5, "maxi": 13.5 },
           { "name": "Cecé", "ingredients": ["mozzarella", "'nduja", "gorgonzola", "salame"], "price": 6.5, "maxi": 13.5 },
           { "name": "Capricciosa", "ingredients": ["pomodoro", "mozzarella", "cotto", "funghi", "carciofi", "olive"], "price": 6.5, "maxi": 13.5 },
-          { "name": "4 Formaggi", "ingredients": ["mozzarella", "gorgonzola", "emmenthal", "grana"], "price": 6.5, "maxi": 13.5 },
+          { "name": "4 Formaggi", "ingredients": ["mozzarella", "gorgonzola", "emmental", "grana"], "price": 6.5, "maxi": 13.5 },
           { "name": "Callipo", "ingredients": ["pomodoro", "mozzarella", "tonno Callipo", "cipolla"], "price": 6.5, "maxi": 13.5 },
           { "name": "Marano", "ingredients": ["mozzarella", "scamorza affumicata", "speck"], "price": 6.5, "maxi": 13.5 },
           { "name": "Renée", "ingredients": ["mozzarella", "salsiccia fresca", "funghi porcini", "olive verdi"], "price": 6.5, "maxi": 13.5 },
@@ -149,7 +151,7 @@
       {
         "id": "fresine",
         "title": "Fresine calde",
-        "note": "Condiscila con i tuoi gusti preferiti.",
+        "note": "Condiscile con i tuoi gusti preferiti.",
         "plain": true,
         "items": [
           { "name": "Pomodoro, mozzarella, salame", "price": 3.5 },

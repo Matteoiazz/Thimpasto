@@ -30,6 +30,16 @@ const norm = (s) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().rep
 const typo = (s) => s.replace(/'/g, '’');
 const minutes = (hhmm) => { const [h, m] = hhmm.split(':').map(Number); return h * 60 + m; };
 
+// Festivi, ferie e orari diversi dal solito (business.special): meglio fermarsi che pubblicare una data sbagliata
+const SPECIALI = (business.special || []).map((x) => ({ ...x, to: x.to || x.from }));
+SPECIALI.forEach((x) => {
+  const data = /^\d{4}-\d{2}-\d{2}$/;
+  const ora = /^\d{2}:\d{2}$/;
+  if (!data.test(x.from) || !data.test(x.to) || x.to < x.from || (!x.closed && !(ora.test(x.open) && ora.test(x.close)))) {
+    throw new Error(`Giorno speciale scritto male in business.special: ${JSON.stringify(x)}`);
+  }
+});
+
 function pizzaTags(item) {
   const ing = (item.ingredients || []).map((i) => i.toLowerCase());
   const tags = [];
@@ -38,6 +48,20 @@ function pizzaTags(item) {
   if (!ing.some((i) => MEAT_FISH.includes(i))) tags.push('vegetale');
   return tags;
 }
+
+// Parole che la gente cerca e che nel listino hanno un altro nome
+const SINONIMI = {
+  cotto: 'prosciutto',
+  crudo: 'prosciutto',
+  pachino: 'pomodorini ciliegino',
+  acciughe: 'alici',
+  emmental: 'emmenthal formaggio',
+  gorgonzola: 'zola formaggio',
+  grana: 'parmigiano formaggio',
+  'scamorza affumicata': 'provola formaggio',
+  "'nduja": 'piccante',
+  rucola: 'rughetta',
+};
 
 function priceCell(item, size, value, name) {
   if (value == null) {
@@ -52,7 +76,7 @@ function renderItem(section, item) {
   const ings = (item.ingredients || []).map(typo);
   const two = Array.isArray(section.sizes);
   const tags = section.id === 'pizze' ? pizzaTags(item) : [];
-  const text = norm([item.name, ...(item.ingredients || [])].join(' '));
+  const text = norm([item.name, ...(item.ingredients || []).flatMap((i) => [i, SINONIMI[i.toLowerCase()] || ''])].join(' ')).replace(/\s+/g, ' ');
   const cls = ['item', two ? 'item--two' : 'item--one', item.house ? 'item--house' : ''].filter(Boolean).join(' ');
   const name = typo(item.name);
   const prices = two
@@ -97,7 +121,7 @@ function renderSection(section) {
   const two = Array.isArray(section.sizes);
   const head = `
           <div class="msec__head">
-            <h3 id="${section.id}-t">${esc(section.title)}</h3>
+            <h2 id="${section.id}-t">${esc(section.title)}</h2>
             ${section.lead ? `<p class="msec__lead">${esc(section.lead)}${section.note ? ` ${esc(section.note)}` : ''}</p>` : (section.note ? `<p class="msec__lead">${esc(section.note)}</p>` : '')}
           </div>`;
   const isPizze = section.id === 'pizze';
@@ -108,8 +132,7 @@ function renderSection(section) {
   const empty = `
           <div class="empty" data-finder-empty hidden>
             <p class="empty__title">Nessuna pizza corrisponde alla ricerca.</p>
-            <p>Puoi sempre crearla da zero: ogni aggiunta 0,50 €.</p>
-            <button class="btn btn--ghost" type="button" data-finder-reset>Mostra tutte le pizze</button>
+            <button class="btn" type="button" data-finder-reset>Mostra tutte le pizze</button>
           </div>`;
   const closing = section.closing ? `
           <p class="msec__closing">${esc(section.closing)}</p>` : '';
@@ -180,7 +203,7 @@ function jsonLd() {
     address: {
       '@type': 'PostalAddress',
       streetAddress: business.address.street,
-      addressLocality: business.address.locality,
+      addressLocality: `${business.address.locality}, ${business.address.municipality}`,
       addressRegion: business.address.province,
       addressCountry: business.address.country,
     },
@@ -190,6 +213,9 @@ function jsonLd() {
     openingHoursSpecification: business.hours.map((h) => ({
       '@type': 'OpeningHoursSpecification', dayOfWeek: `https://schema.org/${SCHEMA_DAYS[h.day]}`, opens: h.open, closes: h.close,
     })),
+    ...(SPECIALI.length ? { specialOpeningHoursSpecification: SPECIALI.map((x) => ({
+      '@type': 'OpeningHoursSpecification', validFrom: x.from, validThrough: x.to, opens: x.closed ? '00:00' : x.open, closes: x.closed ? '00:00' : x.close,
+    })) } : {}),
     hasMenu: {
       '@type': 'Menu',
       name: `Menu ${business.name}`,
@@ -212,6 +238,8 @@ function siteData() {
   return JSON.stringify({
     tz: business.timezone,
     hours: business.hours.map((h) => ({ day: h.day, open: minutes(h.open), close: minutes(h.close), label: `${h.open}–${h.close}` })),
+    special: SPECIALI.map((x) => (x.closed ? { from: x.from, to: x.to, closed: true }
+      : { from: x.from, to: x.to, open: minutes(x.open), close: minutes(x.close), label: `${x.open}–${x.close}` })),
     noDelivery: business.delivery.noDeliveryDays,
     phone: business.phone,
   }).replace(/</g, '\\u003c');
@@ -350,7 +378,7 @@ function renderModi(root) {
 
 const renderRicette = () => vetrina.map((v) => `<p class="ricetta v${v.n}"><b>${esc(typo(v.name))}:</b> ${esc(typo(v.ingredients.join(', ')))}.${v.vera ? '' : ' <em>Foto provvisoria.</em>'}</p>`).join('\n        ');
 
-const renderGusti = (root) => vetrina.map((v) => `<label class="gusto"><input type="radio" name="pizza" id="pz${v.n}" value="${esc(v.name)}"${v.n === 1 ? ' checked' : ''} autocomplete="off"><img src="${root}assets/pizze/${v.file}-480.webp" width="72" height="72" alt="" decoding="async"><span class="gusto__n">${esc(typo(v.name))}</span></label>`).join('\n            ');
+const renderGusti = (root) => vetrina.map((v) => `<label class="gusto"><input type="radio" name="pizza" id="pz${v.n}" value="${esc(v.name)}" aria-label="${esc(typo(v.name))}"${v.n === 1 ? ' checked' : ''} autocomplete="off"><img src="${root}assets/pizze/${v.file}-480.webp" width="72" height="72" alt="" decoding="async"><span class="gusto__n">${esc(typo(v.name))}</span></label>`).join('\n            ');
 
 const renderMisure = () => [['normale', 'Normale', 'price'], ['maxi', 'Maxi', 'maxi']].map(([id, label, k]) => `<label class="misura"><input type="radio" name="misura" id="${id}" value="${id}"${id === 'normale' ? ' checked' : ''} autocomplete="off"><b>${label}</b>${vetrina.map((v) => `<span class="prezzo v${v.n} num">${price(v[k]).replace(',00', '')} €</span>`).join('')}</label>`).join('\n            ');
 
@@ -476,7 +504,7 @@ function renderFooter(root) {
         <a href="${esc(business.instagram)}" target="_blank" rel="noopener">Instagram</a>
       </nav>
       <div class="foot__info">
-        <p>${esc(business.address.street)}, ${esc(business.address.locality)} (${esc(business.address.province)}). Telefono <a href="tel:${esc(business.phone)}">${esc(business.phoneDisplay)}</a></p>
+        <p>${esc(business.address.street)}, ${esc(business.address.locality)}, ${esc(business.address.municipality)} (${esc(business.address.province)}). Telefono <a href="tel:${esc(business.phone)}">${esc(business.phoneDisplay)}</a></p>
         ${business.vat ? `<p>P. IVA ${esc(business.vat)}</p>` : ''}
         <p class="foot__fine">Questo sito non usa cookie né strumenti di tracciamento.</p>
       </div>

@@ -29,7 +29,7 @@ html {
 
 .display,
 .topbar__mark,
-.msec__head h3,
+.msec__head h2,
 .item__name,
 .order-box__title,
 .empty__title,
@@ -48,7 +48,7 @@ html {
 }
 
 .menu__head .display::after,
-.msec__head h3::before,
+.msec__head h2::before,
 .foot::before,
 .order-box::before,
 .item--house::before,
@@ -106,7 +106,7 @@ html {
   color: var(--muted);
 }
 
-.msec__head h3 {
+.msec__head h2 {
   font-size: clamp(40px, 11vw, 56px);
   line-height: 1.04;
 }
@@ -121,6 +121,19 @@ html {
 .item--house .item__tag,
 .item--house .price,
 .item--house .price__n {
+  color: var(--inchiostro);
+}
+
+/* ---------- Ricerca senza risultati ---------- */
+
+.empty__title {
+  font-size: 24px;
+  line-height: 32px;
+}
+
+.empty .btn,
+.empty .btn:hover {
+  background: var(--cartone);
   color: var(--inchiostro);
 }
 
@@ -510,6 +523,7 @@ button.price.is-demo {
 }
 
 .lost {
+  overflow: clip;
   background: var(--basilico);
 }
 

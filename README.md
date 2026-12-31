@@ -25,6 +25,7 @@ Tutti i contenuti stanno in `data/thimpasto.json`.
 - **Prezzi:** si scrivono con il punto (`5.5` diventa 5,50 €). `"maxi": null` se manca il formato grande.
 - **Data del listino:** `menu.updated`.
 - **Orari:** `business.hours`, da 0 (domenica) a 6 (sabato). I giorni senza domicilio sono in `business.delivery.noDeliveryDays`.
+- **Festivi e ferie:** `business.special`. Per chiudere: `{ "from": "2027-08-10", "to": "2027-08-20", "closed": true }`. Per un orario diverso: `{ "from": "2027-12-24", "open": "18:00", "close": "21:00" }`. Valgono per "Aperto" e "Chiuso", per la riga di oggi e per Google.
 - **Home:** alla voce `home` ci sono le quattro pizze dell'apertura, gli ingredienti che volano, la frase, le tre schede e l'elenco dei nomi.
 
 Salvi, fai commit e push: Vercel ricostruisce il sito da solo.

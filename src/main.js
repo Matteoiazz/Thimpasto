@@ -22,30 +22,40 @@
   /* ---------- Ora di Casole Bruzio ---------- */
   function romeNow() {
     const parts = new Intl.DateTimeFormat('en-GB', {
-      timeZone: data.tz, weekday: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
+      timeZone: data.tz, year: 'numeric', month: '2-digit', day: '2-digit', weekday: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
     }).formatToParts(new Date());
     const pick = (t) => parts.find((p) => p.type === t).value;
     const day = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 }[pick('weekday')];
-    return { day, min: Number(pick('hour')) * 60 + Number(pick('minute')) };
+    return { day, date: [pick('year'), pick('month'), pick('day')].map(Number), min: Number(pick('hour')) * 60 + Number(pick('minute')) };
   }
 
-  const hoursOf = (day) => data.hours.find((h) => h.day === day);
+  // L'orario di oggi o di uno dei prossimi giorni: festivi e ferie valgono più della settimana tipo
+  function hoursIn(now, days) {
+    const d = new Date(Date.UTC(now.date[0], now.date[1] - 1, now.date[2] + days));
+    const iso = d.toISOString().slice(0, 10);
+    const special = (data.special || []).find((x) => iso >= x.from && iso <= x.to);
+    if (special) return special.closed ? undefined : special;
+    return data.hours.find((h) => h.day === d.getUTCDay());
+  }
   const hhmm = (m) => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
 
   function ovenStatus() {
     const now = romeNow();
-    const today = hoursOf(now.day);
+    const today = hoursIn(now, 0);
     if (today && now.min >= today.open && now.min < today.close) {
       return { open: true, main: 'Aperto', sub: `fino alle ${hhmm(today.close)}`, now };
     }
     if (today && now.min < today.open) {
       return { open: false, main: 'Chiuso', sub: `apre alle ${hhmm(today.open)}`, now };
     }
-    for (let i = 1; i <= 7; i += 1) {
-      const d = (now.day + i) % 7;
-      const h = hoursOf(d);
+    for (let i = 1; i <= 90; i += 1) {
+      const h = hoursIn(now, i);
       if (h) {
-        return { open: false, main: 'Chiuso', sub: `riapre ${i === 1 ? 'domani' : DAYS[d]} alle ${hhmm(h.open)}`, now };
+        const date = new Date(Date.UTC(now.date[0], now.date[1] - 1, now.date[2] + i));
+        let when = `il ${date.toLocaleDateString('it-IT', { day: 'numeric', month: 'long', timeZone: 'UTC' })}`;
+        if (i < 7) when = DAYS[(now.day + i) % 7];
+        if (i === 1) when = 'domani';
+        return { open: false, main: 'Chiuso', sub: `riapre ${when} alle ${hhmm(h.open)}`, now };
       }
     }
     return null;
@@ -75,7 +85,7 @@
 
     // La giornata su una riga, da mezzogiorno a mezzanotte: quando siamo aperti e che ora è adesso
     const riga = $('[data-giornata]');
-    const oggi = hoursOf(st.now.day);
+    const oggi = hoursIn(st.now, 0);
     if (riga) {
       riga.hidden = !oggi;
       if (oggi) {
@@ -97,12 +107,16 @@
       const tag = th.querySelector('.oggi');
       if (isToday && !tag) th.insertAdjacentHTML('beforeend', ' <span class="oggi">oggi</span>');
       if (!isToday && tag) tag.remove();
+      // Nella riga di oggi vale l'orario di oggi, anche se è festa
+      const td = tr.querySelector('td');
+      td.dataset.usual = td.dataset.usual || td.textContent;
+      td.textContent = isToday ? (oggi ? oggi.label : 'Chiuso') : td.dataset.usual;
     });
 
     // Fianco del cartone: orario di oggi
     const today = $('[data-today]');
     if (today) {
-      const h = hoursOf(st.now.day);
+      const h = hoursIn(st.now, 0);
       const noDelivery = data.noDelivery.includes(st.now.day);
       today.innerHTML = `<strong>Oggi, ${DAYS[st.now.day]}</strong> <span class="num">${h ? h.label : 'chiuso'}</span>`
         + (noDelivery ? '<span class="today__row">Oggi niente domicilio</span>' : '');
@@ -286,13 +300,16 @@
     };
     finder.hidden = false;
 
+    // «patata» trova «patate», «oliva» trova «olive»
+    const matches = (text, term) => text.includes(term) || (/^.{4,}[aeio]$/.test(term) && text.includes(term.slice(0, -1)));
+
     const apply = () => {
       const terms = norm(q.value).split(/\s+/).filter(Boolean);
       const tag = (radios.find((r) => r.checked) || {}).value || '';
       let shown = 0;
       pizze.forEach((li) => {
         const okTag = !tag || (li.dataset.tags || '').split(' ').includes(tag);
-        const okText = terms.every((t) => li.dataset.text.includes(t));
+        const okText = terms.every((t) => matches(li.dataset.text, t));
         li.hidden = !(okTag && okText);
         if (!li.hidden) shown += 1;
       });
