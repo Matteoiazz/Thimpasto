@@ -63,6 +63,52 @@ const SINONIMI = {
   rucola: 'rughetta',
 };
 
+// Con che cosa si condisce l'impasto quando la roulette si ferma. L'ordine è quello degli strati, dal basso.
+// [ingrediente, immagini, quanti pezzi, lato in millesimi dell'impasto]; senza lato è una base che copre tutto.
+const CONDIMENTI = [
+  ['pomodoro', ['condimenti/salsa']],
+  ['base zucca', ['condimenti/salsa-zucca']],
+  ['olio', ['condimenti/olio']],
+  ['mozzarella', [1, 2, 3, 4].map((n) => `condimenti/mozzarella-${n}`), 18, 166],
+  ['emmental', ['condimenti/emmental'], 8, 118],
+  ['scamorza affumicata', ['condimenti/scamorza'], 7, 130],
+  ['melanzane', ['condimenti/melanzana'], 7, 142],
+  ['zucchine', ['condimenti/zucchina'], 10, 108],
+  ['patate', ['volano/patata'], 9, 132],
+  ['cotto', ['condimenti/cotto'], 9, 146],
+  ['salame', ['volano/salame'], 10, 132],
+  ['wurstel', ['condimenti/wurstel'], 13, 80],
+  ['speck', ['condimenti/speck'], 8, 122],
+  ['crudo', ['condimenti/crudo'], 8, 128],
+  ['pancetta', ['volano/pancetta'], 8, 116],
+  ['zucca', ['volano/zucca'], 7, 112],
+  ['carciofi', ['condimenti/carciofo'], 7, 104],
+  ['tonno callipo', ['condimenti/tonno'], 11, 104],
+  ['salsiccia fresca', ['condimenti/salsiccia'], 11, 84],
+  ['funghi', ['condimenti/champignon'], 8, 104],
+  ['funghi champignon', ['condimenti/champignon'], 8, 104],
+  ['funghi porcini', ['volano/porcino'], 8, 118],
+  ['peperoni', ['condimenti/peperone'], 9, 124],
+  ['cipolla', ['condimenti/cipolla'], 10, 108],
+  ['acciughe', ['condimenti/acciuga'], 10, 150],
+  ["'nduja", ['condimenti/nduja'], 9, 78],
+  ['gorgonzola', ['condimenti/gorgonzola'], 10, 72],
+  ['pachino', ['volano/pomodorino'], 11, 80],
+  ['olive', ['condimenti/oliva-nera'], 9, 52],
+  ['olive nere', ['condimenti/oliva-nera'], 9, 52],
+  ['olive verdi', ['volano/oliva'], 9, 52],
+  ['mais', ['condimenti/mais'], 11, 104],
+  ['aglio', ['condimenti/aglio'], 8, 100],
+  ['rucola', ['volano/rucola'], 12, 124],
+  ['grana', ['volano/grana'], 9, 50],
+  ['origano', ['condimenti/origano'], 11, 190],
+];
+menu.sections.find((s) => s.id === 'pizze').items.forEach((p) => {
+  const senza = p.ingredients.filter((i) => !CONDIMENTI.some(([n]) => n === i.toLowerCase()));
+  if (senza.length) console.warn(`Roulette: ${p.name} non ha l'immagine di ${senza.join(', ')} (tabella CONDIMENTI in build.mjs)`);
+});
+const strati = (item) => CONDIMENTI.flatMap(([n], i) => (item.ingredients.some((x) => x.toLowerCase() === n) ? [i] : []));
+
 function priceCell(item, size, value, name) {
   if (value == null) {
     return `<span class="price price--na" data-size="${size}"><span class="vh">${size === 'maxi' ? 'Maxi' : 'Normale'} non disponibile</span><span aria-hidden="true">–</span></span>`;
@@ -84,7 +130,7 @@ function renderItem(section, item) {
     ? priceCell(item, 'normale', item.price, name) + priceCell(item, 'maxi', item.maxi, name)
     : priceCell(item, 'unico', item.price, name);
   return `
-            <li class="${cls}" id="${id}" data-id="${id}" data-name="${esc(name)}"${foto ? ` data-foto="../assets/pizze/${foto.file}-960.webp"` : ''}${tags.length ? ` data-tags="${tags.join(' ')}"` : ''} data-text="${esc(text)}">
+            <li class="${cls}" id="${id}" data-id="${id}" data-name="${esc(name)}"${foto ? ` data-foto="../assets/pizze/${foto.file}-960.webp"` : ''}${section.id === 'pizze' ? ` data-strati="${strati(item).join(' ')}"` : ''}${tags.length ? ` data-tags="${tags.join(' ')}"` : ''} data-text="${esc(text)}">
               <div class="item__text">
                 <p class="item__name">${esc(name)}${item.house ? ' <span class="item__tag">porta il nostro nome</span>' : ''}</p>
                 ${ings.length ? `<p class="item__ing">${esc(ings.join(', '))}</p>` : ''}
@@ -567,6 +613,7 @@ function renderPage(page) {
     hoursShort: hoursShort(),
     menuUpdated: esc(updatedLabel()),
     siteData: siteData(),
+    condimenti: JSON.stringify(CONDIMENTI.map(([, foto, quanti, lato]) => ({ foto: foto.map((f) => `${page.root}assets/${f}.webp`), quanti, lato }))),
     ...(page.bozza ? renderBozza({ bozza, menu, business, root: page.root, esc, price, slug, typo }) : {}),
   };
   const scope = { site, business, story, root: page.root, build: { hash } };
@@ -602,7 +649,7 @@ writeFileSync(join(DIST, 'assets', 'styles.css'), css);
 FOGLI.forEach((f, i) => writeFileSync(join(DIST, 'assets', f), fogli[i]));
 writeFileSync(join(DIST, 'assets', 'main.js'), js);
 if (BOZZA) BOZZA_FILES.forEach((f) => cpSync(join(SRC, f), join(DIST, 'assets', f)));
-const CARTELLE = ['fonts', 'img', 'photos', 'pizze', 'scene', 'volano']; // solo queste vanno online
+const CARTELLE = ['fonts', 'img', 'photos', 'pizze', 'scene', 'volano', 'condimenti']; // solo queste vanno online
 copyDir(join(SRC, 'assets'), join(DIST, 'assets'), BOZZA ? [] : readdirSync(join(SRC, 'assets')).filter((d) => !CARTELLE.includes(d)));
 copyDir(join(SRC, 'static'), DIST);
 

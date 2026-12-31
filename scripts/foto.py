@@ -36,6 +36,11 @@ STRINGI = {"ingredienti": (0.25, 0.23, 0.73, 0.52)}
 DISEGNI = ("tavolo", "asporto", "domicilio")
 # nell'ordine del foglio: da sinistra a destra, dall'alto in basso
 VOLANO = ("zucca", "porcino", "grana", "pomodorino", "rucola", "salame", "oliva", "patata", "pancetta")
+# i due fogli per la roulette del menu, sempre tre per riga: finché mancano, i pezzi li disegna condimenti.py
+CONDIMENTI = {
+    "condimenti1": ("cotto", "salsiccia", "speck", "crudo", "tonno", "acciuga", "wurstel", "zucchina", "melanzana"),
+    "condimenti2": ("peperone", "carciofo", "champignon", "oliva-nera", "cipolla", "gorgonzola", "emmental", "mais", "aglio"),
+}
 EXT = (".png", ".jpg", ".jpeg", ".webp")
 
 
@@ -196,7 +201,7 @@ def disegno(nome, path):
     return "ok"
 
 
-def volano(path):
+def volano(path, nomi=VOLANO, cartella="volano", misura=320):
     """Un foglio, nove ingredienti: ogni pezzo va alla casella in cui cade il suo centro."""
     im = ImageOps.exif_transpose(Image.open(path)).convert("RGB")
     s = 1024 / max(im.size)
@@ -239,11 +244,11 @@ def volano(path):
         y, x = np.argwhere(pezzo).mean(0)
         n = min(2, int(y / resto.height * 3)) * 3 + min(2, int(x / resto.width * 3))
         caselle.setdefault(n, []).append(pezzo)
-    dest = os.path.join(ASSETS, "volano")
+    dest = os.path.join(ASSETS, cartella)
     os.makedirs(dest, exist_ok=True)
     sfondo = (croma < 0.075) & (luce < 8) & (luce > -110)
     vuote = []
-    for n, nome in enumerate(VOLANO):
+    for n, nome in enumerate(nomi):
         if n not in caselle:
             vuote.append(nome)
             continue
@@ -277,7 +282,7 @@ def volano(path):
         lato = max(t.size)
         q = Image.new("RGBA", (lato, lato))
         q.paste(t, ((lato - t.width) // 2, (lato - t.height) // 2))
-        q.resize((320, 320), Image.LANCZOS).save(os.path.join(dest, f"{nome}.webp"), quality=84, method=4)
+        q.resize((misura, misura), Image.LANCZOS).save(os.path.join(dest, f"{nome}.webp"), quality=84, method=4)
     return "non trovo: " + ", ".join(vuote) if vuote else "ok, nove ingredienti"
 
 
@@ -308,6 +313,12 @@ def main():
         esito = volano(p) if p else "manca ancora"
         errori += bool(p) and not esito.startswith("ok")
         print(f"{'volano':12} {esito}")
+    for foglio, nomi in CONDIMENTI.items():
+        if scelto(foglio):
+            p = trova(foglio)
+            esito = volano(p, nomi, "condimenti", 240) if p else "manca ancora"
+            errori += bool(p) and not esito.startswith("ok")
+            print(f"{foglio:12} {esito}")
     sys.exit(1 if errori else 0)
 
 

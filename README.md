@@ -40,6 +40,7 @@ src/marchio.css       colori e caratteri comuni
 src/main.js           orari, ricerca nel menu, promemoria dell'ordine
 scripts/build.mjs     genera dist/
 scripts/foto.py       ritaglia le foto e i disegni
+scripts/condimenti.py prepara gli ingredienti che cadono sull'impasto nella roulette del menu
 scripts/qr.mjs        QR e segnaposto per i tavoli
 ```
 

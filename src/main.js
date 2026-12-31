@@ -631,6 +631,163 @@
     return { pizze: viste, quali: TAG[tag] || 'del menu' };
   }
 
+  /* La ruota si ferma e l'impasto si condisce: la salsa si allarga, poi cadono la mozzarella e
+     un pezzo alla volta gli ingredienti di quella pizza. La disposizione nasce dal nome, quindi
+     la stessa pizza è sempre condita allo stesso modo. Le immagini partono mentre la ruota gira. */
+  const CONDIMENTI = JSON.parse($('#condimenti').textContent);
+  const CADE = 340;
+  const tela = Object.assign(document.createElement('canvas'), { className: 'ruota__condita' });
+  $('.ruota__impasto', disco).after(tela);
+  const pronte = new Map();
+  let mano = 0;
+  let condisce = 0;
+
+  const carica = (src) => {
+    if (!pronte.has(src)) {
+      pronte.set(src, new Promise((si) => {
+        const im = new Image();
+        im.onload = () => si(im);
+        im.onerror = () => { pronte.delete(src); si(null); };
+        im.src = src;
+      }));
+    }
+    return pronte.get(src);
+  };
+  const strati = (li) => li.dataset.strati.split(' ').filter(Boolean).map((i) => CONDIMENTI[i]);
+  const prepara = (li) => Promise.all(strati(li).map(async (s) => ({ ...s, im: (await Promise.all(s.foto.map(carica))).filter(Boolean) })));
+
+  function dado(nome) {
+    let s = 2166136261;
+    for (const c of nome) s = Math.imul(s ^ c.charCodeAt(0), 16777619);
+    return () => {
+      s = (s + 0x6d2b79f5) | 0;
+      let t = Math.imul(s ^ (s >>> 15), 1 | s);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  // ogni pezzo va dove c'è più spazio, come farebbe una mano
+  function posti(quanti, r, caso, presi) {
+    const qui = [];
+    for (let i = 0; i < quanti; i += 1) {
+      let meglio = [-1, 0, 0];
+      for (let j = 0; j < 40; j += 1) {
+        const a = caso() * Math.PI * 2;
+        const d = Math.sqrt(caso()) * r;
+        const x = Math.cos(a) * d;
+        const y = Math.sin(a) * d;
+        let v = 9;
+        presi.forEach((p) => { v = Math.min(v, Math.hypot(x - p[0], y - p[1])); });
+        qui.forEach((p) => { v = Math.min(v, Math.hypot(x - p[0], y - p[1]) * 0.62); });
+        if (v > meglio[0]) meglio = [v, x, y];
+      }
+      qui.push([meglio[1], meglio[2]]);
+    }
+    presi.push(...qui);
+    return qui;
+  }
+
+  // l'ombra si prepara una volta sola: sfocarla a ogni fotogramma peserebbe sui telefoni
+  function conOmbra(im, lato) {
+    const o = document.createElement('canvas');
+    const b = lato * 0.12;
+    o.width = o.height = Math.ceil(lato + b * 4);
+    const c = o.getContext('2d');
+    c.shadowColor = 'rgb(40 14 6 / 0.5)';
+    c.shadowBlur = b;
+    c.shadowOffsetX = o.width * 2;
+    c.drawImage(im, b * 2 - o.width * 2, b * 2, lato, lato);
+    return o;
+  }
+
+  async function condisci(li) {
+    const io = mano;
+    const fatti = await prepara(li);
+    if (io !== mano) return;
+    const L = Math.round(tela.clientWidth * Math.min(2, window.devicePixelRatio || 1));
+    if (!L) return;
+    tela.width = tela.height = L;
+    const c = tela.getContext('2d');
+    const fermi = Object.assign(document.createElement('canvas'), { width: L, height: L });
+    const f = fermi.getContext('2d');
+    [c, f].forEach((x) => x.translate(L / 2, L / 2));
+    const caso = dado(li.dataset.name);
+    // la luce viene sempre dall'alto, anche se l'impasto si è fermato girato
+    const g = (angolo * Math.PI) / 180;
+    const giu = [Math.sin(g), Math.cos(g)];
+    const basi = fatti.filter((s) => !s.lato && s.im[0]);
+    const sopra = fatti.filter((s) => s.lato && s.im[0]);
+    const tanti = sopra.reduce((n, s) => n + s.quanti, 0);
+    const meno = Math.min(1, 44 / tanti);
+    const presi = [];
+    const pezzi = [];
+    let t = basi.length ? 420 : 60;
+    sopra.forEach((s) => {
+      const lato = (s.lato / 1000) * L;
+      const im = s.im.map((x) => [x, conOmbra(x, lato)]);
+      const mozzarella = s.im.length > 1;
+      posti(Math.round(s.quanti * meno * (mozzarella && !basi.length ? 1.35 : 1)), 0.335, caso, mozzarella ? [] : presi).forEach(([x, y], i) => {
+        pezzi.push({ im: im[i % im.length], lato, x: x * L, y: y * L, giro: caso() * Math.PI * 2, k: 0.86 + caso() * 0.28, t });
+        t += 1000 / (tanti * meno + 6);
+      });
+      t += 60;
+    });
+
+    const posa = (x, p, pezzo) => {
+      const q = 1 - p;
+      const k = pezzo.k * (1 + 1.5 * q * q);
+      const lato = pezzo.lato * k;
+      const [im, ombra] = pezzo.im;
+      const lo = ombra.width * k * (1 + q * 0.3);
+      const su = L * (0.006 + 0.09 * q);
+      x.save();
+      x.globalAlpha = p * p;
+      x.translate(pezzo.x + giu[0] * su, pezzo.y + giu[1] * su);
+      x.rotate(pezzo.giro);
+      x.drawImage(ombra, -lo / 2, -lo / 2, lo, lo);
+      x.restore();
+      x.save();
+      x.globalAlpha = Math.min(1, p * 3);
+      x.translate(pezzo.x, pezzo.y);
+      x.rotate(pezzo.giro + q * 0.9);
+      x.drawImage(im, -lato / 2, -lato / 2, lato, lato);
+      x.restore();
+    };
+    const spalma = (x, p) => basi.forEach((s) => {
+      const k = L * (1 - Math.pow(1 - p, 3));
+      x.save();
+      x.rotate((1 - p) * -1.6);
+      x.globalAlpha = Math.min(1, p * 4);
+      x.drawImage(s.im[0], -k / 2, -k / 2, k, k);
+      x.restore();
+    });
+
+    if (reduceMotion) {
+      spalma(c, 1);
+      pezzi.forEach((p) => posa(c, 1, p));
+      return;
+    }
+    let t0 = 0;
+    let primo = 0;
+    let steso = false;
+    const passo = (ora) => {
+      if (io !== mano) return;
+      t0 = t0 || ora;
+      const dt = ora - t0;
+      c.clearRect(-L / 2, -L / 2, L, L);
+      if (!steso && dt >= 480) { spalma(f, 1); steso = true; }
+      if (steso) c.drawImage(fermi, -L / 2, -L / 2); else spalma(c, Math.min(1, dt / 480));
+      for (let i = primo; i < pezzi.length && pezzi[i].t <= dt; i += 1) {
+        const p = Math.min(1, (dt - pezzi[i].t) / CADE);
+        posa(c, 1 - Math.pow(1 - p, 2.2), pezzi[i]);
+        if (p === 1 && i === primo && steso) { posa(f, 1, pezzi[i]); primo += 1; }
+      }
+      if (primo < pezzi.length || !steso) condisce = requestAnimationFrame(passo);
+    };
+    condisce = requestAnimationFrame(passo);
+  }
+
   function ferma(li) {
     ultima = li;
     ruota.classList.remove('is-gira');
@@ -653,11 +810,13 @@
         add(b.dataset.key, b.dataset.name, b.dataset.size, Number(b.dataset.price));
         const { qty } = order.find((l) => l.key === b.dataset.key);
         p.classList.add('is-on');
-        nota.textContent = `In comanda: ${qty} ${b.dataset.name}${b.dataset.size === 'maxi' ? ' maxi' : ''}.`;
+        nota.textContent = `In comanda: ${qty} × ${b.dataset.name}${b.dataset.size === 'maxi' ? ' maxi' : ''}.`;
       });
       prezzi.appendChild(p);
     });
+    tela.width = 0;
     foto.hidden = !li.dataset.foto;
+    if (foto.hidden) condisci(li);
     ruota.classList.toggle('con-foto', !foto.hidden);
   }
 
@@ -673,7 +832,9 @@
     nota.textContent = '';
     foto.hidden = true;
     ruota.classList.remove('con-foto');
-    if (li.dataset.foto) foto.src = li.dataset.foto;
+    mano += 1;
+    cancelAnimationFrame(condisce);
+    if (li.dataset.foto) foto.src = li.dataset.foto; else prepara(li);
 
     // il giro: tre volte e un pezzo, poi rallenta fino a portare in cima il posto k
     const k = Math.floor(Math.random() * NOMI);
