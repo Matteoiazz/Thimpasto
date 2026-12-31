@@ -7,7 +7,9 @@
   box-sizing: border-box;
 }
 
+/* I colori sono quelli dell'insegna, di giorno e di notte: «only» ferma i browser che scuriscono i siti da soli */
 html {
+  color-scheme: only light;
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
   scroll-padding-top: 64px;

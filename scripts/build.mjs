@@ -382,7 +382,7 @@ function renderHead(page, root) {
   <meta name="description" content="${esc(page.description)}">
   <link rel="canonical" href="${esc(url)}">
   <meta name="theme-color" content="${page.tema || '#c4241a'}">
-  <meta name="color-scheme" content="${page.bozza ? 'dark' : 'light'}">
+  <meta name="color-scheme" content="${page.styles.includes('styles.css') ? 'dark' : 'only light'}">
   <meta name="format-detection" content="telephone=no">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="it_IT">
