@@ -1,0 +1,179 @@
+{
+  "_istruzioni": "Unica fonte dei dati del sito. Modifica prezzi, piatti, orari e contatti qui, poi esegui `npm run build`. Prezzi in euro con il punto decimale (5.5 = 5,50 €). maxi: null se la pizza non esiste in formato maxi.",
+
+  "site": {
+    "_url": "Dominio del sito: serve per anteprime social, Google e QR dei tavoli. Quando è quello definitivo metti confirmed: true.",
+    "url": "https://thimpasto.it",
+    "confirmed": false,
+    "lang": "it-IT",
+    "title": "Thimpasto · Pizzeria a Casole Bruzio",
+    "description": "Pizzeria Thimpasto a Casole Bruzio (CS): pizza cotta nel forno a legna, asporto e consegna a domicilio gratuita. Menu completo con prezzi. Ordina al 351 370 6635."
+  },
+
+  "business": {
+    "name": "Thimpasto",
+    "kind": "Pizzeria",
+    "taglines": ["La voglia ha un nome.", "Pizza, gusto e passione.", "Feed your cravings."],
+    "oven": "Cotta nel forno a legna, come vuole la tradizione.",
+    "phone": "+393513706635",
+    "phoneDisplay": "351 370 6635",
+    "_vat": "Partita IVA: obbligatoria sul sito di un'attività (art. 35 DPR 633/72). Inseriscila qui e comparirà nel piè di pagina.",
+    "vat": "",
+    "instagram": "https://www.instagram.com/thimpasto/",
+    "instagramHandle": "@thimpasto",
+    "address": {
+      "street": "Via S. Marco",
+      "locality": "Casole Bruzio",
+      "municipality": "Casali del Manco",
+      "province": "CS",
+      "region": "Calabria",
+      "country": "IT",
+      "plusCode": "78MP+X5 Casole Bruzio",
+      "lat": 39.2849359,
+      "lng": 16.3354493
+    },
+    "maps": "https://www.google.com/maps/search/?api=1&query=39.2849359%2C16.3354493",
+    "directions": "https://www.google.com/maps/dir/?api=1&destination=39.2849359%2C16.3354493",
+    "services": ["Al tavolo", "Asporto", "Domicilio gratuito"],
+    "delivery": {
+      "free": true,
+      "note": "Consegna a domicilio gratuita.",
+      "exceptions": "Il sabato il servizio di consegna a domicilio non è attivo.",
+      "noDeliveryDays": [6]
+    },
+    "_orari": "Giorni: 0 = domenica … 6 = sabato. Fonte: scheda Google della stessa sede, da far confermare al titolare.",
+    "hours": [
+      { "day": 1, "open": "12:00", "close": "23:30" },
+      { "day": 2, "open": "18:00", "close": "23:30" },
+      { "day": 3, "open": "18:00", "close": "23:30" },
+      { "day": 4, "open": "18:00", "close": "23:30" },
+      { "day": 5, "open": "18:00", "close": "23:30" },
+      { "day": 6, "open": "18:00", "close": "23:30" },
+      { "day": 0, "open": "18:00", "close": "23:30" }
+    ],
+    "timezone": "Europe/Rome"
+  },
+
+  "story": {
+    "_nota": "Testi del racconto in home. Solo fatti: niente premi, recensioni o numeri inventati.",
+    "intro": "Thimpasto è una pizzeria di Casole Bruzio. Pizza, gusto e passione: nel nome c'è la parola che conta, impasto.",
+    "introSub": "Si mangia al tavolo, si prende da asporto o arriva a casa con il domicilio gratuito.",
+    "oven": "Cotta nel forno a legna, come vuole la tradizione.",
+    "ovenSub": "Dal nostro menù, la frase che tiene insieme tutto il resto.",
+    "flavours": [
+      { "label": "’Nduja", "match": "nduja" },
+      { "label": "Tonno Callipo", "match": "tonno callipo" },
+      { "label": "Funghi porcini", "match": "funghi porcini" },
+      { "label": "Patate", "match": "patate" },
+      { "label": "Zucca", "match": "zucca" },
+      { "label": "Scamorza affumicata", "match": "scamorza affumicata" }
+    ],
+    "names": ["Nonna Elvira", "Mattia", "Carletto", "Cecé", "Renée", "Botte Donato", "Thimoty", "Valentina", "Brò"],
+    "house": "Thimpasto"
+  },
+
+  "home": {
+    "_nota": "vetrina = le 4 pizze che si scelgono in apertura, nell'ordine dei colori rosso, verde, giallo, vino. foto = nome del file in _source/generate/ (vedi FOTO-DA-GENERARE.md); prova = foto provvisoria finché manca. frase = testo grande: la foto sta in riga, dopo il suo pezzo di testo. volano = ingredienti intorno alla pizza (appaiono quando c'è la foto). modi = le tre schede con il disegno. nomi = pizze elencate sotto.",
+    "arco": 49,
+    "vetrina": [
+      { "pizza": "Thimpasto", "foto": "thimpasto", "prova": "patate", "volano": ["zucca", "porcino", "grana"] },
+      { "pizza": "Primavera", "foto": "primavera", "prova": "pomodorini", "volano": ["pomodorino", "rucola", "grana"] },
+      { "pizza": "Valentina", "foto": "valentina", "prova": "rossa", "volano": ["salame", "oliva", "patata"] },
+      { "pizza": "Zuccosa", "foto": "zuccosa", "prova": "bianca", "volano": ["patata", "zucca", "pancetta"] }
+    ],
+    "frase": [
+      { "testo": "Stendo la pasta,", "foto": "impasto" },
+      { "testo": "ci metto quello che vuoi,", "foto": "ingredienti" },
+      { "testo": "la cuocio a legna", "foto": "forno" },
+      { "testo": "e te la porto a casa", "foto": "cartone" },
+      { "testo": "gratis." }
+    ],
+    "modi": [
+      { "disegno": "tavolo", "titolo": "Ti siedi qui.", "testo": "Il menu è nel QR sul tavolo.", "azione": "Come arrivare", "dove": "mappa" },
+      { "disegno": "asporto", "titolo": "Passi tu.", "testo": "Asporto: chiami, ordini e vieni a prenderla.", "azione": "Chiama", "dove": "telefono" },
+      { "disegno": "domicilio", "titolo": "Vengo io.", "testo": "Domicilio gratis, tutti i giorni tranne il sabato.", "azione": "Chiama", "dove": "telefono" }
+    ],
+    "nomi": ["Nonna Elvira", "Mattia", "Carletto", "Renée", "Thimoty", "Brò"]
+  },
+
+  "menu": {
+    "updated": "2026-11-29",
+    "currency": "EUR",
+    "sections": [
+      {
+        "id": "pizze",
+        "title": "Le pizze",
+        "lead": "Quasi tutte anche Maxi. Ogni aggiunta 0,50 €.",
+        "sizes": ["Normale", "Maxi"],
+        "closing": "Non trovi la tua? Creala da zero: ogni aggiunta 0,50 €.",
+        "items": [
+          { "name": "Focaccia", "ingredients": ["olio", "origano"], "price": 2.5, "maxi": null },
+          { "name": "Marinara", "ingredients": ["pomodoro", "origano", "aglio"], "price": 3.5, "maxi": null },
+          { "name": "Margherita", "ingredients": ["pomodoro", "mozzarella"], "price": 5, "maxi": 10 },
+          { "name": "Acciughe", "ingredients": ["pomodoro", "mozzarella", "acciughe"], "price": 5.5, "maxi": 11.5 },
+          { "name": "Cardinale", "ingredients": ["pomodoro", "mozzarella", "cotto"], "price": 5.5, "maxi": 11.5 },
+          { "name": "Nonna Elvira", "ingredients": ["pomodoro", "mozzarella", "pancetta"], "price": 5.5, "maxi": 11.5 },
+          { "name": "Reginella", "ingredients": ["mozzarella", "pachino"], "price": 5.5, "maxi": 12 },
+          { "name": "Salame", "ingredients": ["pomodoro", "mozzarella", "salame"], "price": 5.5, "maxi": 11.5 },
+          { "name": "Girasole", "ingredients": ["mozzarella", "cotto", "mais"], "price": 6, "maxi": 12 },
+          { "name": "Patate", "ingredients": ["mozzarella", "patate", "origano"], "price": 6, "maxi": 12.5 },
+          { "name": "Mattia", "ingredients": ["pomodoro", "mozzarella", "wurstel", "patate"], "price": 6, "maxi": 12.5 },
+          { "name": "2.0", "ingredients": ["pomodoro", "mozzarella", "gorgonzola", "patate", "salsiccia fresca"], "price": 6.5, "maxi": 13.5 },
+          { "name": "Brò", "ingredients": ["mozzarella", "zucchine", "tonno Callipo"], "price": 6.5, "maxi": 13.5 },
+          { "name": "Carletto", "ingredients": ["pomodoro", "mozzarella", "cotto", "funghi champignon", "patate", "olive nere"], "price": 6.5, "maxi": 13.5 },
+          { "name": "Cecé", "ingredients": ["mozzarella", "'nduja", "gorgonzola", "salame"], "price": 6.5, "maxi": 13.5 },
+          { "name": "Capricciosa", "ingredients": ["pomodoro", "mozzarella", "cotto", "funghi", "carciofi", "olive"], "price": 6.5, "maxi": 13.5 },
+          { "name": "4 Formaggi", "ingredients": ["mozzarella", "gorgonzola", "emmenthal", "grana"], "price": 6.5, "maxi": 13.5 },
+          { "name": "Callipo", "ingredients": ["pomodoro", "mozzarella", "tonno Callipo", "cipolla"], "price": 6.5, "maxi": 13.5 },
+          { "name": "Marano", "ingredients": ["mozzarella", "scamorza affumicata", "speck"], "price": 6.5, "maxi": 13.5 },
+          { "name": "Renée", "ingredients": ["mozzarella", "salsiccia fresca", "funghi porcini", "olive verdi"], "price": 6.5, "maxi": 13.5 },
+          { "name": "Siciliana", "ingredients": ["pomodoro", "mozzarella", "melanzane", "salsiccia fresca", "grana"], "price": 6.5, "maxi": 13.5 },
+          { "name": "Vegetariana", "ingredients": ["mozzarella", "pachino", "melanzane", "zucchine", "peperoni"], "price": 7, "maxi": 14 },
+          { "name": "Botte Donato", "ingredients": ["mozzarella", "funghi porcini", "patate", "pancetta"], "price": 7, "maxi": 14 },
+          { "name": "Zuccosa", "ingredients": ["base zucca", "mozzarella", "patate", "pancetta"], "price": 7, "maxi": 14 },
+          { "name": "Primavera", "ingredients": ["mozzarella", "pachino", "rucola", "crudo", "grana"], "price": 7, "maxi": 14.5 },
+          { "name": "Thimoty", "ingredients": ["pomodoro", "mozzarella", "salame", "scamorza affumicata", "peperoni", "'nduja"], "price": 7, "maxi": 14.5 },
+          { "name": "Valentina", "ingredients": ["pomodoro", "mozzarella", "salame", "patate", "olive verdi", "'nduja"], "price": 7, "maxi": 14 },
+          { "name": "Spensierata", "ingredients": ["mozzarella", "speck", "pachino", "olive verdi", "grana"], "price": 7.5, "maxi": 15 },
+          { "name": "Thimpasto", "ingredients": ["zucca", "mozzarella", "salsiccia fresca", "funghi porcini", "olive nere", "grana"], "price": 8, "maxi": 16, "house": true }
+        ]
+      },
+      {
+        "id": "dolci",
+        "title": "Pizze dolci",
+        "items": [
+          { "name": "Nutella", "price": 5 },
+          { "name": "Bueno", "price": 6.5 }
+        ]
+      },
+      {
+        "id": "fresine",
+        "title": "Fresine calde",
+        "note": "Condiscila con i tuoi gusti preferiti.",
+        "plain": true,
+        "items": [
+          { "name": "Pomodoro, mozzarella, salame", "price": 3.5 },
+          { "name": "Pomodoro, mozzarella, acciughe", "price": 3.5 },
+          { "name": "Mozzarella, patate, pancetta", "price": 4 }
+        ]
+      },
+      {
+        "id": "bibite",
+        "title": "Bibite",
+        "plain": true,
+        "items": [
+          { "name": "Acqua piccola", "price": 1 },
+          { "name": "Coca-Cola", "price": 2 },
+          { "name": "Fanta", "price": 2 },
+          { "name": "Sprite", "price": 2 },
+          { "name": "Birra piccola", "price": 2 },
+          { "name": "Birra grande", "price": 3 }
+        ]
+      }
+    ],
+    "legal": [
+      "Per informazioni su allergeni e intolleranze chiedi al personale.",
+      "Prezzi in euro, IVA inclusa."
+    ]
+  }
+}

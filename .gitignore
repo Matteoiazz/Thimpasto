@@ -1,0 +1,19 @@
+# si rigenerano
+node_modules/
+dist/
+.cache/
+__pycache__/
+.vercel/
+
+# chiavi e impostazioni di questo computer
+.env*
+.claude/
+.impeccable/
+
+# copie vecchie: da qui in poi la storia la tiene git
+_versioni/
+
+# si generano o si lavorano in locale
+print/
+_source/*
+!_source/anteprima.html

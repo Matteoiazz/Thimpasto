@@ -1,0 +1,99 @@
+[
+  {
+    "id": "crudo-rucola",
+    "alt": "Pizza bianca con prosciutto crudo, rucola, pomodorini e scaglie di grana, nel cartone da asporto",
+    "source": "carletto-07.jpg",
+    "sizes": [
+      {
+        "file": "crudo-rucola-800.webp",
+        "w": 800,
+        "h": 564
+      }
+    ]
+  },
+  {
+    "id": "rucola",
+    "alt": "Pizza con rucola fresca e pomodorini",
+    "source": "carletto-03.jpg",
+    "sizes": [
+      {
+        "file": "rucola-1229.webp",
+        "w": 1229,
+        "h": 1536
+      },
+      {
+        "file": "rucola-800.webp",
+        "w": 800,
+        "h": 1000
+      }
+    ]
+  },
+  {
+    "id": "pomodori-secchi",
+    "alt": "Pizza con pomodori secchi, basilico e formaggio grattugiato",
+    "source": "carletto-09.jpg",
+    "sizes": [
+      {
+        "file": "pomodori-secchi-1413.webp",
+        "w": 1413,
+        "h": 1413
+      },
+      {
+        "file": "pomodori-secchi-800.webp",
+        "w": 800,
+        "h": 800
+      }
+    ]
+  },
+  {
+    "id": "pomodorini",
+    "alt": "Pizza con pomodorini rossi e gialli, mozzarella e basilico",
+    "source": "carletto-06.jpg",
+    "sizes": [
+      {
+        "file": "pomodorini-1475.webp",
+        "w": 1475,
+        "h": 891
+      },
+      {
+        "file": "pomodorini-800.webp",
+        "w": 800,
+        "h": 483
+      }
+    ]
+  },
+  {
+    "id": "bianca-peperoni",
+    "alt": "Pizza bianca con peperoni, peperoncini verdi e cipolla rossa",
+    "source": "carletto-04.jpg",
+    "sizes": [
+      {
+        "file": "bianca-peperoni-1600.webp",
+        "w": 1600,
+        "h": 1067
+      },
+      {
+        "file": "bianca-peperoni-800.webp",
+        "w": 800,
+        "h": 533
+      }
+    ]
+  },
+  {
+    "id": "rossa-olive",
+    "alt": "Pizza rossa con mozzarella e olive verdi, appena uscita dal forno",
+    "source": "carletto-08.jpg",
+    "sizes": [
+      {
+        "file": "rossa-olive-1443.webp",
+        "w": 1443,
+        "h": 963
+      },
+      {
+        "file": "rossa-olive-800.webp",
+        "w": 800,
+        "h": 534
+      }
+    ]
+  }
+]

@@ -1,0 +1,526 @@
+/* Thimpasto: stato del forno, cerca e filtra, linguette, comanda.
+   Tutto è un miglioramento progressivo: senza JavaScript il menu resta completo. */
+(() => {
+  'use strict';
+
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+  const data = JSON.parse($('#site-data').textContent);
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const DAYS = ['domenica', 'lunedì', 'martedì', 'mercoledì', 'giovedì', 'venerdì', 'sabato'];
+  const euro = (n) => n.toLocaleString('it-IT', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const norm = (s) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/['’]/g, '').trim();
+  const announcer = $('[data-announce]');
+  let announceTimer;
+  const announce = (msg) => {
+    clearTimeout(announceTimer);
+    announceTimer = setTimeout(() => { announcer.textContent = msg; }, 350);
+  };
+
+  document.documentElement.classList.add('js');
+
+  /* ---------- Ora di Casole Bruzio ---------- */
+  function romeNow() {
+    const parts = new Intl.DateTimeFormat('en-GB', {
+      timeZone: data.tz, weekday: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
+    }).formatToParts(new Date());
+    const pick = (t) => parts.find((p) => p.type === t).value;
+    const day = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 }[pick('weekday')];
+    return { day, min: Number(pick('hour')) * 60 + Number(pick('minute')) };
+  }
+
+  const hoursOf = (day) => data.hours.find((h) => h.day === day);
+  const hhmm = (m) => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
+
+  function ovenStatus() {
+    const now = romeNow();
+    const today = hoursOf(now.day);
+    if (today && now.min >= today.open && now.min < today.close) {
+      return { open: true, main: 'Aperto', sub: `fino alle ${hhmm(today.close)}`, now };
+    }
+    if (today && now.min < today.open) {
+      return { open: false, main: 'Chiuso', sub: `apre alle ${hhmm(today.open)}`, now };
+    }
+    for (let i = 1; i <= 7; i += 1) {
+      const d = (now.day + i) % 7;
+      const h = hoursOf(d);
+      if (h) {
+        return { open: false, main: 'Chiuso', sub: `riapre ${i === 1 ? 'domani' : DAYS[d]} alle ${hhmm(h.open)}`, now };
+      }
+    }
+    return null;
+  }
+
+  function write(el) {
+    if (reduceMotion || !el) return;
+    el.classList.remove('is-writing');
+    void el.offsetWidth; // riavvia l'animazione
+    el.classList.add('is-writing');
+  }
+
+  function paintStatus() {
+    const st = ovenStatus();
+    const boxes = $$('[data-status]');
+    if (!st || !boxes.length) return;
+    boxes.forEach((box) => {
+      const main = $('[data-status-main]', box);
+      const sub = $('[data-status-sub]', box);
+      if (main.textContent !== st.main || sub.textContent !== st.sub) {
+        main.textContent = st.main;
+        sub.textContent = st.sub;
+      }
+      box.classList.toggle('is-open', st.open);
+      box.hidden = false;
+    });
+
+    // La giornata su una riga, da mezzogiorno a mezzanotte: quando siamo aperti e che ora è adesso
+    const riga = $('[data-giornata]');
+    const oggi = hoursOf(st.now.day);
+    if (riga) {
+      riga.hidden = !oggi;
+      if (oggi) {
+        const pos = (m) => `${Math.min(100, Math.max(0, ((m - 720) / 720) * 100)).toFixed(2)}%`;
+        riga.style.setProperty('--da', pos(oggi.open));
+        riga.style.setProperty('--a', pos(oggi.close));
+        riga.style.setProperty('--ora', pos(st.now.min));
+        riga.classList.toggle('is-prima', st.now.min < 720);
+        $('[data-da]', riga).textContent = hhmm(oggi.open);
+        $('[data-a]', riga).textContent = hhmm(oggi.close);
+      }
+    }
+
+    // Orari: evidenzia oggi
+    $$('.hours tr').forEach((tr) => {
+      const isToday = Number(tr.dataset.day) === st.now.day;
+      tr.classList.toggle('is-today', isToday);
+      const th = tr.querySelector('th');
+      const tag = th.querySelector('.oggi');
+      if (isToday && !tag) th.insertAdjacentHTML('beforeend', ' <span class="oggi">oggi</span>');
+      if (!isToday && tag) tag.remove();
+    });
+
+    // Fianco del cartone: orario di oggi
+    const today = $('[data-today]');
+    if (today) {
+      const h = hoursOf(st.now.day);
+      const noDelivery = data.noDelivery.includes(st.now.day);
+      today.innerHTML = `<strong>Oggi, ${DAYS[st.now.day]}</strong> <span class="num">${h ? h.label : 'chiuso'}</span>`
+        + (noDelivery ? '<span class="today__row">Oggi niente domicilio</span>' : '');
+    }
+  }
+
+  paintStatus();
+  setInterval(paintStatus, 60 * 1000);
+
+  /* ---------- Il forno: braci che salgono e luce che segue lo scorrimento ---------- */
+  const hero = $('[data-hero]');
+  const canvas = $('[data-embers]');
+  if (hero) {
+    let ticking = false;
+    const onScroll = () => {
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(() => {
+        const p = Math.min(1, Math.max(0, window.scrollY / (hero.offsetHeight * 0.9)));
+        hero.style.setProperty('--p', p.toFixed(3));
+        ticking = false;
+      });
+    };
+    if (!reduceMotion) window.addEventListener('scroll', onScroll, { passive: true });
+  }
+
+  if (canvas && hero && !reduceMotion && canvas.getContext) {
+    const ctx = canvas.getContext('2d');
+    const mouth = $('.oven__mouth');
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    let w = 0; let h = 0; let src = { x: 0, y: 0, w: 0 };
+    let parts = [];
+    let running = false;
+    let last = 0;
+    const started = performance.now();
+
+    const size = () => {
+      const r = hero.getBoundingClientRect();
+      w = r.width; h = r.height;
+      canvas.width = Math.round(w * dpr);
+      canvas.height = Math.round(h * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const m = mouth.getBoundingClientRect();
+      src = { x: m.left - r.left + m.width / 2, y: m.bottom - r.top - m.height * 0.12, w: m.width * 0.5 };
+    };
+    const max = () => (w < 640 ? 70 : 140);
+    const spawn = () => ({
+      x: src.x + (Math.random() - 0.5) * src.w * 1.4,
+      y: src.y - Math.random() * 20,
+      vx: (Math.random() - 0.5) * 30,
+      vy: -(45 + Math.random() * 110),
+      r: 0.9 + Math.random() * 2.3,
+      life: 0,
+      ttl: 2.5 + Math.random() * 3.5,
+      wob: Math.random() * Math.PI * 2,
+      hue: 18 + Math.random() * 26,
+    });
+
+    const frame = (t) => {
+      if (!running) return;
+      const dt = Math.min(0.05, (t - last) / 1000 || 0.016);
+      last = t;
+      const age = (t - started) / 1000;
+      // le braci partono quando il fuoco ha preso (dopo l'accensione)
+      const target = age < 1.2 ? 0 : Math.min(max(), Math.floor(max() * Math.min(1, (age - 1.2) / 1.5)));
+      while (parts.length < target) parts.push(spawn());
+      ctx.clearRect(0, 0, w, h);
+      ctx.globalCompositeOperation = 'lighter';
+      parts.forEach((p, i) => {
+        p.life += dt;
+        p.wob += dt * 2.2;
+        p.vy -= 6 * dt;
+        p.x += (p.vx + Math.sin(p.wob) * 14) * dt;
+        p.y += p.vy * dt;
+        const k = p.life / p.ttl;
+        if (k >= 1 || p.y < -10) { parts[i] = spawn(); return; }
+        const a = (k < 0.15 ? k / 0.15 : 1 - (k - 0.15) / 0.85) * 0.95;
+        const g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r * 4);
+        g.addColorStop(0, `hsla(${p.hue + 20}, 100%, 75%, ${a})`);
+        g.addColorStop(0.35, `hsla(${p.hue}, 100%, 55%, ${a * 0.6})`);
+        g.addColorStop(1, `hsla(${p.hue}, 100%, 45%, 0)`);
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r * 4, 0, Math.PI * 2);
+        ctx.fill();
+      });
+      requestAnimationFrame(frame);
+    };
+    const start = () => { if (!running) { running = true; last = performance.now(); requestAnimationFrame(frame); } };
+    const stop = () => { running = false; };
+
+    size();
+    window.addEventListener('resize', size);
+    // misura di nuovo quando font e ingresso hanno assestato il layout
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(size);
+    window.addEventListener('load', size);
+    setTimeout(size, 2200);
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(([e]) => (e.isIntersecting && !document.hidden ? start() : stop())).observe(hero);
+    } else {
+      start();
+    }
+    document.addEventListener('visibilitychange', () => (document.hidden ? stop() : start()));
+  }
+
+  /* ---------- Le sezioni salgono nella luce mentre scorri ---------- */
+  if ('IntersectionObserver' in window && !reduceMotion) {
+    const els = $$('.chapter__title, .chapter__text, .namesplit, .quote, .flavour, .ph, .way, .callout, .house__card, .where__block, .finale__inner, .msec');
+    els.forEach((el) => el.classList.add('reveal'));
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((e) => {
+        if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); }
+      });
+    }, { rootMargin: '0px 0px -8% 0px', threshold: 0.01 });
+    els.forEach((el) => io.observe(el));
+  }
+
+  /* ---------- Linguette: la sezione che stai leggendo ----------
+     Calcolata dalla posizione reale: è attiva l'ultima sezione il cui inizio
+     ha già superato la barra delle linguette. In cima vale sempre la prima. */
+  const tabs = $$('[data-tab]');
+  const sections = $$('[data-section]');
+  if (tabs.length && sections.length) {
+    const bar = $('[data-tabs]');
+    let currentId = '';
+    const setCurrent = (id) => {
+      if (id === currentId) return;
+      currentId = id;
+      tabs.forEach((t) => {
+        if (t.dataset.tab === id) t.setAttribute('aria-current', 'true');
+        else t.removeAttribute('aria-current');
+      });
+      const active = tabs.find((t) => t.dataset.tab === id);
+      const list = active && active.closest('.tabs__list');
+      if (list && list.scrollWidth > list.clientWidth) {
+        list.scrollTo({ left: active.offsetLeft - 16, behavior: reduceMotion ? 'auto' : 'smooth' });
+      }
+    };
+    let queued = false;
+    const spy = () => {
+      queued = false;
+      const line = (bar ? bar.getBoundingClientRect().bottom : 0) + 24;
+      let id = sections[0].id;
+      sections.forEach((sec) => { if (sec.getBoundingClientRect().top <= line) id = sec.id; });
+      // in fondo alla pagina vale l'ultima sezione
+      if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) id = sections[sections.length - 1].id;
+      setCurrent(id);
+    };
+    const onScroll = () => { if (!queued) { queued = true; requestAnimationFrame(spy); } };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll);
+    spy();
+  }
+
+  /* ---------- Barra fissa della home: compare quando la prima schermata esce ---------- */
+  const sticky = $('[data-sticky]');
+  const heroEl = $('[data-hero]');
+  if (sticky && heroEl && 'IntersectionObserver' in window) {
+    new IntersectionObserver(([e]) => {
+      const show = !e.isIntersecting;
+      sticky.classList.toggle('is-visible', show);
+      sticky.toggleAttribute('inert', !show);
+    }, { rootMargin: '-64px 0px 0px 0px', threshold: 0 }).observe(heroEl);
+  }
+
+  /* ---------- Cerca e filtra le pizze ---------- */
+  const finder = $('[data-finder]');
+  if (finder) {
+    const q = $('[data-finder-q]', finder);
+    const clear = $('[data-finder-clear]', finder);
+    const radios = $$('input[name="finder-f"]', finder);
+    const pizze = $$('#pizze .item');
+    const empty = $('[data-finder-empty]');
+    const cols = $('#pizze .cols');
+    const label = {
+      '': ['pizza', 'pizze'],
+      rossa: ['pizza rossa', 'pizze rosse'],
+      bianca: ['pizza bianca', 'pizze bianche'],
+      piccante: ['pizza piccante', 'pizze piccanti'],
+      vegetale: ['pizza senza carne né pesce', 'pizze senza carne né pesce'],
+    };
+    finder.hidden = false;
+
+    const apply = () => {
+      const terms = norm(q.value).split(/\s+/).filter(Boolean);
+      const tag = (radios.find((r) => r.checked) || {}).value || '';
+      let shown = 0;
+      pizze.forEach((li) => {
+        const okTag = !tag || (li.dataset.tags || '').split(' ').includes(tag);
+        const okText = terms.every((t) => li.dataset.text.includes(t));
+        li.hidden = !(okTag && okText);
+        if (!li.hidden) shown += 1;
+      });
+      clear.hidden = !q.value;
+      empty.hidden = shown > 0;
+      if (cols) cols.hidden = shown === 0;
+      const [one, many] = label[tag] || label[''];
+      announce(shown ? `${shown} ${shown === 1 ? one : many}` : 'Nessuna pizza corrisponde alla ricerca');
+    };
+
+    q.addEventListener('input', apply);
+    radios.forEach((r) => r.addEventListener('change', apply));
+    clear.addEventListener('click', () => { q.value = ''; apply(); q.focus(); });
+    $('[data-finder-reset]').addEventListener('click', () => {
+      q.value = '';
+      radios[0].checked = true;
+      apply();
+      q.focus();
+    });
+    q.addEventListener('keydown', (e) => { if (e.key === 'Escape' && q.value) { q.value = ''; apply(); } });
+  }
+
+  /* ---------- Scorrimento morbido (solo mouse e trackpad) ----------
+     La rotella non salta: la pagina scivola verso la destinazione e rallenta.
+     Lo scroll resta quello nativo del browser, quindi elementi fissi, ancore,
+     tastiera e lettori di schermo funzionano come sempre. */
+  if (!reduceMotion && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+    const EASE = 0.085;
+    const root = document.documentElement;
+    let target = window.scrollY;
+    let current = window.scrollY;
+    let raf = 0;
+    let driving = false;
+    let last = 0;
+    const max = () => root.scrollHeight - window.innerHeight;
+
+    // stessa velocità a 60, 120 Hz o su macchine lente
+    const step = (t) => {
+      const dt = last ? Math.min(0.1, (t - last) / 1000) : 1 / 60;
+      last = t;
+      current += (target - current) * (1 - Math.pow(1 - EASE, dt * 60));
+      if (Math.abs(target - current) < 0.5) current = target;
+      driving = true;
+      window.scrollTo({ top: current, behavior: 'instant' });
+      raf = current !== target ? requestAnimationFrame(step) : 0;
+      if (!raf) last = 0;
+    };
+
+    window.addEventListener('wheel', (e) => {
+      if (e.ctrlKey || e.defaultPrevented || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+      // i pannelli con scorrimento proprio scorrono da soli
+      const inner = e.target.closest('.comanda__panel, .tabs__list, .chips');
+      if (inner && inner.scrollHeight > inner.clientHeight) return;
+      e.preventDefault();
+      const unit = e.deltaMode === 1 ? 40 : e.deltaMode === 2 ? window.innerHeight : 1;
+      if (!raf) { current = window.scrollY; target = current; }
+      target = Math.max(0, Math.min(max(), target + e.deltaY * unit));
+      if (!raf) raf = requestAnimationFrame(step);
+    }, { passive: false });
+
+    // Se lo scroll arriva da altro (tastiera, ancore, barra), ci si riallinea
+    window.addEventListener('scroll', () => {
+      if (driving) { driving = false; return; }
+      if (!raf) { current = window.scrollY; target = current; }
+    }, { passive: true });
+
+    ['keydown', 'mousedown', 'touchstart'].forEach((ev) => window.addEventListener(ev, () => {
+      if (raf) { cancelAnimationFrame(raf); raf = 0; }
+      current = window.scrollY; target = current;
+    }, { passive: true }));
+  }
+
+  /* ---------- La comanda ---------- */
+  const comanda = $('[data-comanda]');
+  if (!comanda) return;
+  const STORE = 'thimpasto-comanda-v1';
+  const RING = '<svg class="price__ring" viewBox="0 0 64 30" preserveAspectRatio="none" aria-hidden="true"><path pathLength="100" d="M52 4.8C42 1.2 15.5 1.7 6.8 7.6-1.6 13.3 6.3 26.4 30.2 27c17.2.4 31.6-4.6 31.8-12.5.2-5.1-6.8-9-16.8-10.6"/></svg>';
+  const toggle = $('[data-comanda-toggle]', comanda);
+  const panel = $('[data-comanda-panel]', comanda);
+  const list = $('[data-comanda-list]', comanda);
+  const countEl = $('[data-comanda-count]', comanda);
+  const totalEl = $('[data-comanda-total]', comanda);
+  const SIZE = { normale: '', maxi: 'maxi', unico: '' };
+
+  const TTL = 8 * 60 * 60 * 1000; // la comanda vale per una serata
+  let order = [];
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORE) || 'null');
+    if (saved && Array.isArray(saved.items) && Date.now() - saved.t < TTL) {
+      order = saved.items.filter((l) => l && l.key && l.qty > 0);
+    } else {
+      localStorage.removeItem(STORE);
+    }
+  } catch (e) { order = []; }
+
+  const save = () => {
+    try {
+      if (order.length) localStorage.setItem(STORE, JSON.stringify({ t: Date.now(), items: order }));
+      else localStorage.removeItem(STORE);
+    } catch (e) { /* navigazione privata: pazienza */ }
+  };
+
+  // Trasforma i prezzi in pulsanti
+  const buttons = new Map();
+  $$('.item .price[data-price]').forEach((span) => {
+    const li = span.closest('.item');
+    const size = span.dataset.size;
+    const key = `${li.dataset.id}|${size}`;
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = span.className;
+    btn.dataset.key = key;
+    btn.dataset.name = li.dataset.name;
+    btn.dataset.size = size;
+    btn.dataset.price = span.dataset.price;
+    btn.innerHTML = `<span class="price__n">${$('.price__n', span).textContent}${RING}</span><span class="price__qty" aria-hidden="true"></span>`;
+    span.replaceWith(btn);
+    buttons.set(key, btn);
+  });
+
+  // Una comanda salvata usa sempre nomi e prezzi del listino attuale; le voci tolte dal menu spariscono.
+  order = order.filter((l) => buttons.has(l.key)).map((l) => {
+    const b = buttons.get(l.key);
+    return { ...l, name: b.dataset.name, size: b.dataset.size, price: Number(b.dataset.price) };
+  });
+
+  const describe = (line) => `${line.name}${SIZE[line.size] ? ` ${SIZE[line.size]}` : ''}`;
+
+  function syncButtons() {
+    buttons.forEach((btn, key) => {
+      const line = order.find((l) => l.key === key);
+      const qty = line ? line.qty : 0;
+      const sizeWord = btn.dataset.size === 'unico' ? '' : ` ${btn.dataset.size}`;
+      btn.classList.toggle('is-on', qty > 0);
+      $('.price__qty', btn).textContent = qty > 1 ? `×${qty}` : '';
+      btn.setAttribute('aria-label', `${btn.dataset.name}${sizeWord}, ${euro(Number(btn.dataset.price))} euro. `
+        + (qty ? `Nella comanda: ${qty}. Aggiungine un'altra.` : 'Aggiungi alla comanda.'));
+    });
+  }
+
+  function render(writeKey) {
+    const qty = order.reduce((s, l) => s + l.qty, 0);
+    const total = order.reduce((s, l) => s + l.qty * l.price, 0);
+    comanda.hidden = qty === 0;
+    document.body.classList.toggle('has-comanda', qty > 0);
+    document.documentElement.classList.toggle('has-comanda', qty > 0);
+    if (qty === 0) setOpen(false);
+    countEl.innerHTML = `<span class="comanda__n">${qty}</span><span class="vh">${qty === 1 ? ' voce' : ' voci'}</span>`;
+    totalEl.textContent = `${euro(total)} €`;
+    const isOpen = !panel.hidden;
+    list.innerHTML = '';
+    order.forEach((line) => {
+      const li = document.createElement('li');
+      li.className = 'c-line';
+      const size = SIZE[line.size];
+      li.innerHTML = `
+        <span class="c-line__what">${line.name}${size ? ` <small>${size}</small>` : ''}</span>
+        <span class="c-step">
+          <button type="button" data-dec="${line.key}" aria-label="Togli una ${describe(line)}"><svg class="icon" aria-hidden="true"><use href="#i-minus"></use></svg></button>
+          <output aria-label="Quantità ${describe(line)}">${line.qty}</output>
+          <button type="button" data-inc="${line.key}" aria-label="Aggiungi una ${describe(line)}"><svg class="icon" aria-hidden="true"><use href="#i-plus"></use></svg></button>
+        </span>
+        <span class="c-line__price">${euro(line.qty * line.price)}</span>`;
+      list.appendChild(li);
+      if (isOpen && line.key === writeKey) write(li.querySelector('.c-line__what'));
+    });
+    syncButtons();
+  }
+
+  function setOpen(open) {
+    toggle.setAttribute('aria-expanded', String(open));
+    panel.hidden = !open;
+  }
+
+  function add(key, name, size, price) {
+    const line = order.find((l) => l.key === key);
+    if (line) line.qty += 1;
+    else order.push({ key, name, size, price, qty: 1 });
+    save();
+    render(key);
+    const l = order.find((x) => x.key === key);
+    announce(`${describe(l)} nella comanda: ${l.qty}. Totale ${euro(order.reduce((s, x) => s + x.qty * x.price, 0))} euro.`);
+  }
+
+  function change(key, delta) {
+    const line = order.find((l) => l.key === key);
+    if (!line) return;
+    line.qty += delta;
+    if (line.qty <= 0) order = order.filter((l) => l !== line);
+    save();
+    render();
+    announce(line.qty > 0 ? `${describe(line)}: ${line.qty}` : `${describe(line)} tolta dalla comanda`);
+  }
+
+  document.addEventListener('click', (e) => {
+    const btn = e.target.closest('button.price');
+    if (btn) {
+      add(btn.dataset.key, btn.dataset.name, btn.dataset.size, Number(btn.dataset.price));
+      return;
+    }
+    const inc = e.target.closest('[data-inc]');
+    if (inc) { change(inc.dataset.inc, 1); return; }
+    const dec = e.target.closest('[data-dec]');
+    if (dec) {
+      const key = dec.dataset.dec;
+      change(key, -1);
+      // Se la riga sparisce, il focus va sul pulsante della comanda
+      if (!order.find((l) => l.key === key)) (order.length ? toggle : $('#menu-title')).focus?.();
+    }
+  });
+
+  toggle.addEventListener('click', () => setOpen(toggle.getAttribute('aria-expanded') !== 'true'));
+  $('[data-comanda-clear]', comanda).addEventListener('click', () => {
+    order = [];
+    save();
+    render();
+    announce('Comanda svuotata');
+    $('#menu-title').setAttribute('tabindex', '-1');
+    $('#menu-title').focus();
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && toggle.getAttribute('aria-expanded') === 'true') {
+      setOpen(false);
+      toggle.focus();
+    }
+  });
+
+  const hint = $('[data-hint]');
+  if (hint) hint.hidden = false;
+  render();
+})();

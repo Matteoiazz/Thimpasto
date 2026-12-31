@@ -1,0 +1,26 @@
+<!doctype html>
+<!-- L'immagine che appare quando si condivide il link. Come rifarla: vedi README, "Anteprima del link". -->
+<html lang="it"><meta charset="utf-8">
+<link rel="stylesheet" href="../dist/assets/marchio.css">
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  body { position: relative; width: 1200px; height: 630px; overflow: hidden; color: var(--farina); background: var(--pomodoro); font-family: var(--testo); }
+  body::before { content: ""; position: absolute; inset: 0; background: repeating-conic-gradient(from 3deg at 74% 50%, rgb(36 17 10 / 0.1) 0 5.9deg, transparent 6.1deg 11.9deg, rgb(36 17 10 / 0.1) 12deg); }
+  body::after { content: ""; position: absolute; inset: auto 0 0; height: 48px; background: conic-gradient(var(--farina) 25%, var(--pomodoro) 0 50%, var(--farina) 0 75%, var(--pomodoro) 0) 0 0 / 48px 48px; }
+  .testo { position: absolute; left: 64px; top: 56px; z-index: 1; }
+  .marca { display: flex; align-items: center; gap: 16px; font-size: 44px; }
+  .marca img { width: 88px; height: 88px; border-radius: 50%; }
+  h1 { margin-top: 48px; font-size: 82px; line-height: 0.98; }
+  p { margin-top: 32px; font-size: 30px; line-height: 40px; font-weight: 600; }
+  .pizza, .pezzo { position: absolute; filter: drop-shadow(0 16px 16px rgb(20 6 0 / 0.35)); }
+  .pizza { left: 656px; top: 40px; width: 524px; }
+</style>
+<div class="testo">
+  <div class="marca insegna"><img src="../dist/assets/img/badge-300.webp" alt="">Thimpasto</div>
+  <h1 class="insegna">Tu scegli.<br>Io t’impasto.</h1>
+  <p>Pizzeria con forno a legna<br>a Casole Bruzio</p>
+</div>
+<img class="pizza" src="../dist/assets/pizze/thimpasto-960.webp" alt="">
+<img class="pezzo" src="../dist/assets/volano/zucca.webp" style="left:1050px;top:20px;width:128px" alt="">
+<img class="pezzo" src="../dist/assets/volano/porcino.webp" style="left:612px;top:436px;width:128px" alt="">
+</html>

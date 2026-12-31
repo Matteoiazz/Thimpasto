@@ -1,0 +1,41 @@
+/* Thimpasto · quello che home e menu hanno in comune.
+   Quattro campi pieni: pomodoro, farina e basilico vengono dal logo, il giallo dal cartone della pizza.
+   Shrikhand fa l'insegna, Archivo spiega. */
+
+@font-face {
+  font-family: "Shrikhand";
+  src: url("fonts/shrikhand.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Archivo";
+  src: url("fonts/archivo-var.woff2") format("woff2");
+  font-weight: 100 900;
+  font-stretch: 62% 125%;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  --pomodoro: #c4241a;
+  --basilico: #12452e;
+  --cartone: #f7b733;
+  --vino: #5a1730;
+  --farina: #fff8ea;
+  --inchiostro: #24110a;
+
+  --insegna: "Shrikhand", "Cooper Black", Georgia, serif;
+  --testo: "Archivo", "Helvetica Neue", Arial, sans-serif;
+  --rotola: cubic-bezier(0.2, 0.9, 0.25, 1);
+}
+
+.insegna {
+  font-family: var(--insegna);
+  font-weight: 400;
+  font-stretch: 100%;
+  letter-spacing: 0;
+  text-transform: none;
+}

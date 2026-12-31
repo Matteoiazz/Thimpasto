@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="it">
+<head>
+  {{@head}}
+  <meta name="robots" content="noindex">
+</head>
+<body class="page-404">
+  {{@sprite}}
+  <main class="lost">
+    <div class="lost__oven" aria-hidden="true">
+      <div class="oven">
+        {{@oven}}
+      </div>
+    </div>
+    <h1 class="display">Qui il forno<br> è spento.</h1>
+    <p class="lead">La pagina che cercavi non c'è. Le pizze invece sì.</p>
+    <div class="lost__actions">
+      <a class="btn btn--fire btn--lg" href="{{root}}menu/">
+        <span>Vai al menu</span>
+        <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"></use></svg>
+      </a>
+      <a class="btn btn--line btn--lg" href="{{root}}">Torna alla home</a>
+    </div>
+  </main>
+  <script type="application/json" id="site-data">{{@siteData}}</script>
+  <script src="{{root}}assets/main.js?v={{build.hash}}" defer></script>
+</body>
+</html>

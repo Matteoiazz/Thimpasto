@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="it">
+<head>
+  {{@head}}
+</head>
+<body class="page-menu">
+  <a class="skip" href="#pizze">Vai alle pizze</a>
+  {{@sprite}}
+
+  <header class="topbar">
+    <div class="wrap topbar__inner">
+      <a class="topbar__brand" href="{{root}}">
+        <img src="{{root}}assets/img/badge-150.webp" width="40" height="40" alt="">
+        <span class="topbar__mark"><span class="mark__th">Th</span><span class="mark__impasto">impasto</span></span>
+        <span class="vh">, torna alla home</span>
+      </a>
+      {{@status}}
+    </div>
+  </header>
+
+  <main>
+    <section class="menu" id="menu" aria-labelledby="menu-title">
+      <div class="wrap">
+        <div class="menu__head">
+          <div class="menu__intro">
+            <h1 class="display" id="menu-title">Il menu</h1>
+            <p class="menu__lead">Pizza cotta nel forno a legna, come vuole la tradizione.</p>
+            <p class="menu__meta">Prezzi aggiornati al {{@menuUpdated}}</p>
+          </div>
+          {{@menuPhoto}}
+        </div>
+      </div>
+
+      <nav class="tabs" aria-label="Sezioni del menu" data-tabs>
+        <div class="wrap tabs__inner">
+          <ul class="tabs__list">
+            {{@tabs}}
+          </ul>
+          <a class="tabs__call" href="tel:{{business.phone}}">
+            <svg class="icon" aria-hidden="true"><use href="#i-phone"></use></svg>
+            <span class="tabs__call-label">Chiama</span>
+            <span class="vh"> {{business.phoneDisplay}}</span>
+          </a>
+        </div>
+      </nav>
+
+      <div class="wrap">
+        <div class="menu__body">
+          {{@menu}}
+
+          <div class="menu__legal">
+            {{@legal}}
+          </div>
+
+          <aside class="order-box" aria-labelledby="order-box-title">
+            <div class="order-box__text">
+              <h2 class="order-box__title" id="order-box-title">Hai scelto?</h2>
+              <p>Si ordina per telefono: asporto oppure domicilio gratuito, escluso il sabato.</p>
+              <p class="order-box__today" data-today>{{@hoursShort}}</p>
+            </div>
+            <div class="order-box__actions">
+              <a class="btn btn--fire btn--lg" href="tel:{{business.phone}}">
+                <svg class="icon" aria-hidden="true"><use href="#i-phone"></use></svg>
+                <span class="num">{{business.phoneDisplay}}</span>
+              </a>
+              <a class="btn btn--line" href="{{business.directions}}" target="_blank" rel="noopener">
+                <svg class="icon" aria-hidden="true"><use href="#i-navigation"></use></svg>
+                <span>Via S. Marco, Casole Bruzio</span>
+                <span class="vh">(indicazioni, si apre Google Maps)</span>
+              </a>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  {{@footer}}
+
+  <aside class="comanda" aria-labelledby="comanda-title" data-comanda hidden>
+    <div class="comanda__sheet">
+      <button class="comanda__bar" type="button" aria-expanded="false" aria-controls="comanda-panel" data-comanda-toggle>
+        <span class="comanda__title"><span id="comanda-title">La tua comanda</span><small>promemoria, non inviata</small></span>
+        <span class="comanda__sum">
+          <span data-comanda-count></span>
+          <span class="comanda__total" data-comanda-total></span>
+        </span>
+        <svg class="icon comanda__chev" aria-hidden="true"><use href="#i-chevron-up"></use></svg>
+      </button>
+      <div class="comanda__panel" id="comanda-panel" data-comanda-panel hidden>
+        <ol class="comanda__list" data-comanda-list></ol>
+        <p class="comanda__hint">È solo un promemoria, non viene inviato. Al tavolo mostralo a chi ti serve; da casa chiama e leggilo. Totale indicativo, aggiunte escluse.</p>
+        <div class="comanda__actions">
+          <a class="btn btn--fire" href="tel:{{business.phone}}">
+            <svg class="icon" aria-hidden="true"><use href="#i-phone"></use></svg>
+            <span>Chiama <span class="num">{{business.phoneDisplay}}</span></span>
+          </a>
+          <button class="comanda__clear" type="button" data-comanda-clear>Svuota la comanda</button>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <p class="vh" aria-live="polite" data-announce></p>
+  <script type="application/json" id="site-data">{{@siteData}}</script>
+  <script src="{{root}}assets/main.js?v={{build.hash}}" defer></script>
+</body>
+</html>

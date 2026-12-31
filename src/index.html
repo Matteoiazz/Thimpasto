@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="it">
+<head>
+  {{@head}}
+</head>
+<body class="page-casa">
+  <a class="skip" href="#contenuto">Vai al contenuto</a>
+  {{@sprite}}
+
+  <!-- Barra fissa: compare quando si lascia la prima schermata -->
+  <div class="barra" data-sticky inert>
+    <div class="dentro">
+      <a class="marca insegna" href="#top">
+        <img src="{{root}}assets/img/badge-150.webp" width="40" height="40" alt="">
+        <span>Thimpasto</span><span class="vh">, torna su</span>
+      </a>
+      <nav class="vie" aria-label="Rapida">
+        <a href="{{root}}menu/">Menu</a>
+        <a href="tel:{{business.phone}}">Chiama</a>
+      </nav>
+    </div>
+  </div>
+
+  <!-- 1 · Tu scegli -->
+  <header class="scelta" id="top" data-hero>
+    <div class="testata dentro">
+      <a class="marca insegna" href="#top">
+        <img src="{{root}}assets/img/badge-150.webp" width="56" height="56" alt="">
+        <span>Thimpasto</span>
+      </a>
+      <nav class="vie" aria-label="Principale">
+        <a href="{{root}}menu/">Menu</a>
+        <a href="#dove">Dove siamo</a>
+      </nav>
+    </div>
+
+    <div class="scelta__corpo dentro">
+      <div class="scelta__dire">
+        <h1 class="scelta__t insegna">Tu scegli. <br>Io t’impasto.</h1>
+        <p class="scelta__s">Pizzeria con forno a legna a Casole Bruzio.
+          <span data-status hidden><span class="status__main" data-status-main></span> <span data-status-sub></span>.</span></p>
+      </div>
+
+      <div class="piatto" aria-hidden="true">
+        {{@piatti}}
+      </div>
+
+      <div class="pannello">
+        {{@ricette}}
+        <div class="scelte">
+          <fieldset class="gusti">
+            <legend class="vh">Scegli la pizza</legend>
+            {{@gusti}}
+          </fieldset>
+          <fieldset class="misure">
+            <legend class="vh">Scegli la misura</legend>
+            {{@misure}}
+          </fieldset>
+        </div>
+        <div class="azioni">
+          <a class="tasto tasto--pieno" href="{{root}}menu/">Vedi il menu</a>
+          <a class="tasto" href="tel:{{business.phone}}">
+            <svg class="icon" aria-hidden="true"><use href="#i-phone"></use></svg>
+            Chiama<span class="vh"> {{business.phoneDisplay}}</span>
+          </a>
+        </div>
+      </div>
+    </div>
+    <div class="scacchi" aria-hidden="true"></div>
+  </header>
+
+  <main id="contenuto">
+    <!-- 2 · Io t'impasto -->
+    <section class="impasto" aria-label="Come lavoriamo">
+      <div class="dentro">
+        <h2 class="frase insegna">{{@frase}}</h2>
+        <ul class="modi" role="list">
+          {{@modi}}
+        </ul>
+      </div>
+    </section>
+
+    <!-- 3 · Le pizze con un nome -->
+    <section class="nomi" aria-labelledby="nomi-t">
+      <figure class="nomi__foto">
+        <img src="{{root}}assets/pizze/banco-480.webp" srcset="{{root}}assets/pizze/banco-480.webp 480w, {{root}}assets/pizze/banco-960.webp 960w" sizes="(min-width: 900px) 42vw, 100vw" width="960" height="1275" alt="Tre pizze nel cartone sul banco, quella davanti con crudo, rucola, pomodorini e grana" loading="lazy" decoding="async">
+      </figure>
+      <div class="nomi__lista">
+        <h2 class="titolo insegna" id="nomi-t">Chiamale per nome.</h2>
+        <ul class="nomi__righe" role="list">
+          {{@voci}}
+        </ul>
+        <p class="nomi__fine">{{@creala}}</p>
+        <a class="tasto tasto--pieno" href="{{root}}menu/">{{@tutte}}</a>
+      </div>
+    </section>
+
+    <!-- 4 · Dove e quando -->
+    <section class="dove" id="dove" aria-labelledby="dove-t">
+      <div class="dentro">
+        <div class="forno">
+        <svg class="forno__arco" viewBox="0 0 1000 200" preserveAspectRatio="none" aria-hidden="true">
+          <path class="forno__bocca" d="M0 200.5A500 200 0 0 1 1000 200.5Z"/>
+          <path class="forno__malta" d="M0 200A500 200 0 0 1 1000 200"/>
+          <path class="forno__mattoni" d="M0 200A500 200 0 0 1 1000 200"/>
+        </svg>
+        <h2 class="titolo insegna" id="dove-t">Siamo in <span>{{business.address.street}},</span> <span>a {{business.address.locality}}.</span></h2>
+        <div class="dove__due">
+          <a class="mappa" href="{{business.directions}}" target="_blank" rel="noopener">
+            <span class="mappa__foto">
+              <img src="{{root}}assets/img/mappa-1000.webp" srcset="{{root}}assets/img/mappa-1000.webp 1000w, {{root}}assets/img/mappa-2000.webp 2000w" sizes="(min-width: 900px) 56vw, 100vw" width="1000" height="620" alt="" loading="lazy" decoding="async">
+              <span class="mappa__qui"><img src="{{root}}assets/img/badge-150.webp" width="64" height="64" alt="" loading="lazy"></span>
+              <span class="mappa__crediti">Dati cartografici ©2026 Google</span>
+            </span>
+            <span class="tasto tasto--pieno">Portami lì<span class="vh">: indicazioni stradali, si apre Google Maps</span></span>
+          </a>
+          <div class="orari">
+          <div class="adesso" data-status hidden>
+            <p><span class="status__main insegna" data-status-main></span> <span data-status-sub></span></p>
+            <div class="giornata" data-giornata aria-hidden="true" hidden><i></i><b></b><span data-da></span><span data-a></span></div>
+          </div>
+          <table class="hours">
+            <caption class="vh">Orari di apertura</caption>
+            <tbody>
+                {{@hoursRows}}
+            </tbody>
+          </table>
+          </div>
+        </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 5 · Chiama -->
+  <footer class="chiama">
+    <div class="dentro">
+      <h2 class="titolo insegna">Hai scelto? Chiama.</h2>
+      <a class="numero insegna" href="tel:{{business.phone}}">{{business.phoneDisplay}}</a>
+      <p class="chiama__n">Asporto e domicilio si ordinano solo per telefono.</p>
+      <div class="piede">
+        <nav class="vie" aria-label="Piè di pagina">
+          <a href="{{root}}menu/">Menu</a>
+          <a href="{{business.instagram}}" target="_blank" rel="noopener">Instagram</a>
+        </nav>
+        <div class="piede__legale">
+          {{@legale}}
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script type="application/json" id="site-data">{{@siteData}}</script>
+  <script src="{{root}}assets/main.js?v={{build.hash}}" defer></script>
+</body>
+</html>

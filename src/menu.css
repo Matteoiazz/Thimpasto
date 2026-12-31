@@ -1,0 +1,219 @@
+/* Thimpasto · menu e pagina 404 nello stile nuovo.
+   Si carica dopo styles.css (struttura) e marchio.css (colori e caratteri).
+   Al tavolo si legge di sera, col telefono in mano: basilico scuro e farina, 10 a 1 di contrasto. */
+
+:root {
+  --night: var(--basilico);
+  --soot: #0e3a26;
+  --soot-2: #0c3221;
+  --brick: #0c3221;
+  --brick-hi: #1d5c3f;
+  --line: rgb(255 248 234 / 0.16);
+  --line-2: rgb(255 248 234 / 0.32);
+  --cream: var(--farina);
+  --muted: #cfdccb;
+  --ember: var(--cartone);
+  --gold: var(--cartone);
+  --red: var(--farina);
+  --basil: var(--cartone);
+  --fire-btn: var(--pomodoro);
+  --fire-btn-hi: #a81c13;
+  --font: var(--testo);
+}
+
+html {
+  scrollbar-color: var(--cartone) var(--basilico);
+}
+
+/* ---------- Insegna ---------- */
+
+.display,
+.topbar__mark,
+.msec__head h3,
+.item__name,
+.order-box__title,
+.empty__title,
+.foot__mark,
+.comanda__title > span {
+  font-family: var(--insegna);
+  font-weight: 400;
+  font-stretch: 100%;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.mark__th,
+.mark__impasto {
+  color: inherit;
+}
+
+.menu__head .display::after,
+.msec__head h3::before,
+.foot::before,
+.order-box::before,
+.item--house::before,
+.comanda__sheet::before {
+  content: none;
+}
+
+/* ---------- Testata rossa, chiusa dalla tovaglia ---------- */
+
+.topbar {
+  background: var(--pomodoro);
+  border-bottom: 0;
+}
+
+.topbar__mark {
+  font-size: 28px;
+  line-height: 40px;
+}
+
+.menu {
+  padding-top: 0;
+  background: none;
+}
+
+.menu > .wrap:first-child {
+  max-width: none;
+  background: var(--pomodoro);
+}
+
+.menu__head {
+  max-width: var(--max);
+  margin-inline: auto;
+}
+
+.menu__head .display {
+  font-size: clamp(56px, 16vw, 128px);
+  line-height: 1;
+}
+
+.menu__lead,
+.menu__meta {
+  color: var(--farina);
+  opacity: 1;
+}
+
+/* ---------- Voci ---------- */
+
+.item__name,
+.msec--plain .item__name {
+  font-size: 24px;
+  line-height: 32px;
+}
+
+.item__ing {
+  color: var(--muted);
+}
+
+.msec__head h3 {
+  font-size: clamp(40px, 11vw, 56px);
+  line-height: 1.04;
+}
+
+.item--house {
+  background: var(--cartone);
+  color: var(--inchiostro);
+}
+
+.item--house .item__name,
+.item--house .item__ing,
+.item--house .item__tag,
+.item--house .price,
+.item--house .price__n {
+  color: var(--inchiostro);
+}
+
+.order-box {
+  background: var(--cartone);
+  color: var(--inchiostro);
+  box-shadow: none;
+}
+
+.order-box__title,
+.order-box__text,
+.order-box__today {
+  color: var(--inchiostro);
+}
+
+.order-box .btn {
+  box-shadow: none;
+}
+
+.order-box .btn--line {
+  border: 2px solid currentColor;
+  background: none;
+  color: var(--inchiostro);
+}
+
+.btn--fire,
+.btn--fire:hover {
+  box-shadow: none;
+}
+
+/* la tovaglia a scacchi chiude il rosso, come in home */
+.menu__head {
+  padding-bottom: var(--s-6);
+}
+
+.menu > .wrap:first-child::after {
+  content: "";
+  display: block;
+  height: 32px;
+  margin-inline: calc(var(--margin) * -1);
+  background: conic-gradient(var(--basilico) 25%, var(--pomodoro) 0 50%, var(--basilico) 0 75%, var(--pomodoro) 0) 0 0 / 32px 32px;
+}
+
+.tabs {
+  background: var(--inchiostro);
+  border: 0;
+  backdrop-filter: none;
+}
+
+.tab,
+.cols,
+.cols span,
+.item__tag {
+  font-stretch: 100%;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.tab {
+  font-size: 16px;
+}
+
+.cols {
+  font-size: 15px;
+}
+
+.status {
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  backdrop-filter: none;
+}
+
+.status__dot {
+  display: none;
+}
+
+.status__main,
+.status__sub {
+  color: var(--farina);
+  font-size: 16px;
+  font-stretch: 100%;
+}
+
+.foot {
+  background: var(--inchiostro);
+}
+
+.lost {
+  background: var(--basilico);
+}
+
+.lost .btn .icon {
+  display: none;
+}
