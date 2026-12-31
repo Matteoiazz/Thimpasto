@@ -524,8 +524,8 @@ a {
 
 .misura {
   min-width: 68px;
-  padding: 2px 8px;
-  border-radius: 28px;
+  padding: 2px 12px;
+  border-radius: 26px;
   font-size: 14px;
   line-height: 20px;
   text-align: center;
@@ -613,9 +613,22 @@ a {
   }
 
   .misura {
-    min-width: 58px;
-    padding-inline: 4px;
+    min-width: 60px;
+    padding-inline: 9px;
     font-size: 13px;
+  }
+}
+
+/* Qui lo spazio è contato: angoli meno tondi, così la scritta non tocca la curva */
+@media (max-width: 374px) {
+  .misure {
+    border-radius: 16px;
+  }
+
+  .misura {
+    min-width: 58px;
+    padding-inline: 6px;
+    border-radius: 14px;
   }
 }
 
@@ -639,6 +652,7 @@ a {
 
   .misura {
     min-width: 52px;
+    padding-inline: 5px;
   }
 
   .azioni {
