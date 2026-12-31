@@ -102,6 +102,31 @@
     </div>
   </aside>
 
+  <!-- Non sai scegliere? La ruota è l'impasto steso, i nomi arrivano dal menu (main.js) -->
+  <dialog class="ruota" aria-labelledby="ruota-t" data-ruota>
+    <div class="ruota__testa">
+      <h2 class="insegna" id="ruota-t">Non sai scegliere? <br>Scelgo io.</h2>
+      <button class="ruota__chiudi" type="button" data-ruota-chiudi>
+        <svg class="icon" aria-hidden="true"><use href="#i-x"></use></svg><span class="vh">Torna al menu</span>
+      </button>
+    </div>
+    <div class="ruota__scena" aria-hidden="true">
+      <div class="ruota__tondo">
+        <div class="ruota__disco" data-ruota-disco>
+          <img class="ruota__impasto" src="{{root}}assets/pizze/ruota-480.webp" srcset="{{root}}assets/pizze/ruota-480.webp 480w, {{root}}assets/pizze/ruota-960.webp 960w" sizes="(min-width: 900px) 50vw, 100vw" width="960" height="960" alt="" loading="lazy" decoding="async">
+          <svg class="ruota__nomi" viewBox="0 0 200 200" data-ruota-nomi><path id="ruota-arco" fill="none" d="M100 181A81 81 0 1 1 100.01 181"/></svg>
+        </div>
+      </div>
+      <svg class="ruota__tacca" viewBox="0 0 32 36" data-ruota-tacca><path d="M16 35 1.5 4.500Q0 0 5 0H27Q32 0 30.500 4.500Z"/></svg>
+    </div>
+    <div class="ruota__piede">
+      <p class="ruota__ricetta" aria-live="polite" data-ruota-ricetta></p>
+      <div class="ruota__prezzi" data-ruota-prezzi></div>
+      <p class="ruota__nota" aria-live="polite" data-ruota-nota></p>
+      <button class="ruota__ancora" type="button" data-ruota-ancora>Gira ancora</button>
+    </div>
+  </dialog>
+
   <p class="vh" aria-live="polite" data-announce></p>
   <script type="application/json" id="site-data">{{@siteData}}</script>
   <script src="{{root}}assets/main.js?v={{build.hash}}" defer></script>

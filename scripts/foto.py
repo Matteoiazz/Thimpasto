@@ -129,6 +129,47 @@ def pizza(nome, path):
     return "ok" + (": attenzione, " + "; ".join(note) if note else "")
 
 
+def ruota(path):
+    """L'impasto steso, scontornato: è il disco che gira nella roulette del menu.
+    Il banco è acciaio grigio e l'impasto tende al giallo, l'ombra sotto è scura. Il bordo si
+    cerca a raggiera, dal centro verso fuori: una sagoma tonda non può avere morsi."""
+    im = ImageOps.exif_transpose(Image.open(path)).convert("RGB")
+    s = 1024 / max(im.size)
+    k = im.resize((round(im.width * s), round(im.height * s)), Image.LANCZOS).filter(ImageFilter.GaussianBlur(2))
+    a = np.asarray(k).astype(float)
+    tinta = (a[..., 0] - a[..., 2]) / (a.sum(2) + 1e-6)
+    luce = a.mean(2)
+    dentro = (tinta > 0.028) & (luce > 104)
+    ys, xs = np.nonzero((tinta > 0.05) & (luce > 104))
+    cx, cy = (np.percentile(xs, 1) + np.percentile(xs, 99)) / 2, (np.percentile(ys, 1) + np.percentile(ys, 99)) / 2
+    n = 720
+    ang = np.arange(n) * 2 * np.pi / n
+    passi = np.arange(int(min(k.size) * 0.3), int(min(k.size) * 0.5))
+    raggio = np.zeros(n)
+    for i, t in enumerate(ang):
+        x = np.clip(np.round(cx + passi * np.cos(t)).astype(int), 0, k.width - 1)
+        y = np.clip(np.round(cy + passi * np.sin(t)).astype(int), 0, k.height - 1)
+        fila = np.convolve(dentro[y, x], np.ones(9) / 9, "same") > 0.55
+        fuori = np.nonzero(~fila)[0]
+        raggio[i] = passi[fuori[0]] if len(fuori) else passi[-1]
+    giro = lambda r, h, f: f(np.stack([np.roll(r, d) for d in range(-h, h + 1)]), axis=0)  # noqa: E731
+    raggio = giro(giro(raggio, 26, np.max), 26, np.min)  # chiude i morsi
+    raggio = giro(giro(raggio, 6, np.median), 5, np.mean) - 2.5
+    pti = [((cx + r * np.cos(t)) / s, (cy + r * np.sin(t)) / s) for r, t in zip(raggio, ang)]
+    alfa = Image.new("L", im.size)
+    ImageDraw.Draw(alfa).polygon(pti, fill=255)
+    alfa = alfa.filter(ImageFilter.GaussianBlur(2))
+    x0, y0, x1, y1 = alfa.point(lambda v: 255 if v > 40 else 0).getbbox()
+    im.putalpha(alfa)
+    im = im.crop((x0, y0, x1, y1))
+    lato = round(max(im.size) * 1.02)
+    t = Image.new("RGBA", (lato, lato))
+    t.paste(im, ((lato - im.width) // 2, (lato - im.height) // 2))
+    for m in (960, 480, 144):
+        t.resize((m, m), Image.LANCZOS).save(os.path.join(OUT, f"ruota-{m}.webp"), quality=80, method=6)
+    return f"ok, {im.width}x{im.height}"
+
+
 def banco(path):
     """Le tre pizze nel cartone accanto a «Chiamale per nome»: un filo di calore e due misure."""
     im = ImageOps.exif_transpose(Image.open(path)).convert("RGB")
@@ -257,6 +298,11 @@ def main():
     if scelto("banco"):
         p = trova("banco")
         print(f"{'banco':12} {banco(p) if p else 'manca ancora'}")
+    if scelto("ruota"):
+        p = trova("impasto")
+        esito = ruota(p) if p else "manca ancora"
+        errori += bool(p) and not esito.startswith("ok")
+        print(f"{'ruota':12} {esito}")
     if scelto("volano"):
         p = trova("volano")
         esito = volano(p) if p else "manca ancora"

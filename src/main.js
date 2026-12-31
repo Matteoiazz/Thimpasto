@@ -361,8 +361,8 @@
     window.addEventListener('wheel', (e) => {
       if (e.ctrlKey || e.defaultPrevented || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
       // i pannelli con scorrimento proprio scorrono da soli
-      const inner = e.target.closest('.comanda__panel, .tabs__list, .chips');
-      if (inner && inner.scrollHeight > inner.clientHeight) return;
+      const inner = e.target.closest('.comanda__panel, .tabs__list, .chips, .ruota');
+      if (inner && (inner.open || inner.scrollHeight > inner.clientHeight)) return;
       e.preventDefault();
       const unit = e.deltaMode === 1 ? 40 : e.deltaMode === 2 ? window.innerHeight : 1;
       if (!raf) { current = window.scrollY; target = current; }
@@ -573,7 +573,7 @@
   });
 
   // Sul computer la barra vuota non deve coprire ricerca e filtri appena si apre la pagina
-  const chips = $('.chips');
+  const chips = $('.gira') || $('.chips');
   const wide = window.matchMedia('(min-width: 1024px)');
   const makeRoom = () => {
     const covers = wide.matches && !order.length && chips && chips.getBoundingClientRect().bottom > window.innerHeight - 112;
@@ -586,4 +586,146 @@
   document.body.classList.add('has-comanda');
   document.documentElement.classList.add('has-comanda');
   render();
+
+  /* ---------- La roulette ----------
+     La ruota è l'impasto steso, con sei nomi intorno. Ogni nome cambia quando passa in basso,
+     nascosto dal pannello: così girano tutte le pizze e non solo sei. Gira solo tra quelle
+     che ricerca e filtri stanno mostrando, tutte con la stessa probabilità. */
+  const ruota = $('[data-ruota]');
+  const gira = $('[data-gira]');
+  if (!ruota || !gira || !ruota.showModal) return;
+  gira.hidden = false;
+
+  const NOMI = 6;
+  const PASSO = 360 / NOMI;
+  const DURATA = 3600;
+  const TAG = { rossa: 'rosse', bianca: 'bianche', piccante: 'piccanti', vegetale: 'senza carne né pesce' };
+  const disco = $('[data-ruota-disco]', ruota);
+  const tacca = $('[data-ruota-tacca]', ruota);
+  const foto = Object.assign(new Image(960, 960), { className: 'ruota__foto', alt: '', hidden: true });
+  disco.after(foto);
+  const ricetta = $('[data-ruota-ricetta]', ruota);
+  const prezzi = $('[data-ruota-prezzi]', ruota);
+  const nota = $('[data-ruota-nota]', ruota);
+  const ancora = $('[data-ruota-ancora]', ruota);
+  const nomi = Array.from({ length: NOMI }, (_, i) => {
+    const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+    g.setAttribute('transform', `rotate(${i * PASSO} 100 100)`);
+    g.innerHTML = '<text text-anchor="middle"><textPath href="#ruota-arco" startOffset="50%"></textPath></text>';
+    $('[data-ruota-nomi]', ruota).appendChild(g);
+    return $('textPath', g);
+  });
+  let angolo = 0;
+  let giro = 0;
+  let ultima = null;
+
+  const mescola = (a) => a.map((x) => [Math.random(), x]).sort((x, y) => x[0] - y[0]).map((x) => x[1]);
+
+  function scelte() {
+    const tutte = $$('#pizze .item');
+    const viste = tutte.filter((li) => !li.hidden);
+    // con una pizza sola, o nessuna, non c'è niente da girare: si torna a tutte
+    if (viste.length < 2) return { pizze: tutte, quali: 'del menu' };
+    const tag = ($('input[name="finder-f"]:checked') || {}).value;
+    if ($('[data-finder-q]').value.trim()) return { pizze: viste, quali: 'che hai cercato' };
+    return { pizze: viste, quali: TAG[tag] || 'del menu' };
+  }
+
+  function ferma(li) {
+    ultima = li;
+    ruota.classList.remove('is-gira');
+    ruota.classList.add('is-ferma');
+    ancora.removeAttribute('aria-disabled');
+    tacca.style.rotate = '';
+    const ing = $('.item__ing', li);
+    ricetta.innerHTML = '<b></b> <span></span>';
+    ricetta.firstChild.textContent = ing ? `${li.dataset.name}:` : li.dataset.name;
+    ricetta.lastChild.textContent = ing ? `${ing.textContent}.` : '';
+    nota.textContent = 'Tocca il prezzo e la metto in comanda.';
+    prezzi.innerHTML = '';
+    $$('button.price', li).forEach((b) => {
+      const p = document.createElement('button');
+      p.type = 'button';
+      p.className = 'ruota__prezzo';
+      const misura = b.dataset.size === 'maxi' ? 'Maxi' : 'Normale';
+      p.innerHTML = `<span>${misura}</span> <b>${euro(Number(b.dataset.price))} €</b>`;
+      p.addEventListener('click', () => {
+        add(b.dataset.key, b.dataset.name, b.dataset.size, Number(b.dataset.price));
+        const { qty } = order.find((l) => l.key === b.dataset.key);
+        p.classList.add('is-on');
+        nota.textContent = `In comanda: ${qty} ${b.dataset.name}${b.dataset.size === 'maxi' ? ' maxi' : ''}.`;
+      });
+      prezzi.appendChild(p);
+    });
+    foto.hidden = !li.dataset.foto;
+    ruota.classList.toggle('con-foto', !foto.hidden);
+  }
+
+  function via() {
+    cancelAnimationFrame(giro);
+    const { pizze: tra, quali } = scelte();
+    const altre = tra.filter((li) => li !== ultima);
+    const li = altre[Math.floor(Math.random() * altre.length)];
+    ruota.classList.remove('is-ferma');
+    ruota.classList.add('is-gira');
+    ancora.setAttribute('aria-disabled', 'true');
+    ricetta.textContent = `Ne scelgo una tra le ${tra.length} ${quali}.`;
+    nota.textContent = '';
+    foto.hidden = true;
+    ruota.classList.remove('con-foto');
+    if (li.dataset.foto) foto.src = li.dataset.foto;
+
+    // il giro: tre volte e un pezzo, poi rallenta fino a portare in cima il posto k
+    const k = Math.floor(Math.random() * NOMI);
+    const da = angolo;
+    const a = da + 1080 + ((((-k * PASSO - da) % 360) + 360) % 360);
+    let mazzo = [];
+    const pesca = () => {
+      if (!mazzo.length) mazzo = mescola(tra.filter((x) => x !== li || tra.length < NOMI));
+      return mazzo.pop().dataset.name;
+    };
+    nomi.forEach((t, i) => {
+      t.parentNode.classList.toggle('vince', i === k);
+      if (!t.textContent) t.textContent = pesca();
+    });
+    if (reduceMotion) {
+      angolo = a % 360;
+      disco.style.rotate = `${angolo}deg`;
+      nomi[k].textContent = li.dataset.name;
+      ferma(li);
+      return;
+    }
+    const sotto = (i, g) => Math.floor((i * PASSO + g - 180) / 360);
+    let prima = da;
+    let t0 = 0;
+    const passo = (t) => {
+      t0 = t0 || t;
+      const p = Math.min(1, (t - t0) / DURATA);
+      const g = a - (a - da) * Math.pow(1 - p, 3.4);
+      nomi.forEach((n, i) => {
+        if (sotto(i, g) !== sotto(i, prima)) n.textContent = i === k && a - g < 360 ? li.dataset.name : pesca();
+      });
+      // la tacca si piega quando passa un nome, come sulla ruota vera
+      const resto = (((g + PASSO / 2) % PASSO) + PASSO) % PASSO;
+      tacca.style.rotate = `${p < 1 ? (Math.max(0, 1 - resto / 22) * Math.min(1, (g - prima) / 0.6) * 26).toFixed(1) : 0}deg`;
+      disco.style.rotate = `${g.toFixed(2)}deg`;
+      prima = g;
+      if (p < 1) { giro = requestAnimationFrame(passo); return; }
+      angolo = a % 360;
+      disco.style.rotate = `${angolo}deg`;
+      ferma(li);
+    };
+    giro = requestAnimationFrame(passo);
+  }
+
+  gira.addEventListener('click', () => {
+    ruota.showModal();
+    via();
+  });
+  ancora.addEventListener('click', () => { if (!ruota.classList.contains('is-gira')) via(); });
+  $('[data-ruota-chiudi]', ruota).addEventListener('click', () => ruota.close());
+  ruota.addEventListener('close', () => {
+    cancelAnimationFrame(giro);
+    angolo = ((parseFloat(disco.style.rotate) || 0) % 360);
+  });
 })();

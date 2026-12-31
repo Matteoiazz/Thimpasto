@@ -77,13 +77,14 @@ function renderItem(section, item) {
   const two = Array.isArray(section.sizes);
   const tags = section.id === 'pizze' ? pizzaTags(item) : [];
   const text = norm([item.name, ...(item.ingredients || []).flatMap((i) => [i, SINONIMI[i.toLowerCase()] || ''])].join(' ')).replace(/\s+/g, ' ');
+  const foto = section.id === 'pizze' && vetrina.find((v) => v.vera && v.name === item.name);
   const cls = ['item', two ? 'item--two' : 'item--one', item.house ? 'item--house' : ''].filter(Boolean).join(' ');
   const name = typo(item.name);
   const prices = two
     ? priceCell(item, 'normale', item.price, name) + priceCell(item, 'maxi', item.maxi, name)
     : priceCell(item, 'unico', item.price, name);
   return `
-            <li class="${cls}" id="${id}" data-id="${id}" data-name="${esc(name)}"${tags.length ? ` data-tags="${tags.join(' ')}"` : ''} data-text="${esc(text)}">
+            <li class="${cls}" id="${id}" data-id="${id}" data-name="${esc(name)}"${foto ? ` data-foto="../assets/pizze/${foto.file}-960.webp"` : ''}${tags.length ? ` data-tags="${tags.join(' ')}"` : ''} data-text="${esc(text)}">
               <div class="item__text">
                 <p class="item__name">${esc(name)}${item.house ? ' <span class="item__tag">porta il nostro nome</span>' : ''}</p>
                 ${ings.length ? `<p class="item__ing">${esc(ings.join(', '))}</p>` : ''}
@@ -114,6 +115,10 @@ function renderFinder() {
             <fieldset class="chips">
               <legend class="vh">Mostra</legend>${chips}
             </fieldset>
+            <button class="gira" type="button" aria-haspopup="dialog" data-gira hidden>
+              <img src="../assets/pizze/ruota-144.webp" width="72" height="72" alt="" decoding="async">
+              <span class="gira__t"><small>Non sai scegliere?</small> <span class="insegna">Scelgo io.</span></span>
+            </button>
           </div>`;
 }
 
