@@ -21,7 +21,7 @@ from concurrent.futures import ProcessPoolExecutor
 
 sys.path.append(site.getusersitepackages())
 import numpy as np  # noqa: E402
-from PIL import Image, ImageDraw, ImageFilter, ImageOps  # noqa: E402
+from PIL import Image, ImageDraw, ImageEnhance, ImageFilter, ImageOps  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.join(ROOT, "_source", "generate")
@@ -301,6 +301,52 @@ def volano(path, nomi=VOLANO, cartella="volano", misura=320):
     return "non trovo: " + ", ".join(vuote) if vuote else "ok, nove ingredienti"
 
 
+# il cartone aperto in basso nella foto del banco: gli angoli, in millesimi della larghezza della foto
+CARTONE = ((159, 535), (194, 533), (230, 560), (232, 576), (725, 572), (727, 554), (761, 539), (789, 542),
+           (983, 1120), (982, 1153), (946, 1199), (61, 1222), (32, 1178), (35, 1135), (55, 1000), (86, 860), (118, 715))
+
+
+def frase():
+    """Le quattro figure dentro la frase della home. Sono piccole, quindi ognuna è un oggetto
+    intero e scontornato: il disco d'impasto, tre ingredienti, la pizza cotta, il cartone."""
+    apri = lambda *p: Image.open(os.path.join(ASSETS, *p)).convert("RGBA")  # noqa: E731
+    salva = lambda im, n: im.save(os.path.join(OUT, f"frase-{n}.webp"), quality=82, method=6)  # noqa: E731
+    lato = 300
+    # sullo sfondo farina l'impasto sparirebbe: un filo più scuro e più inciso
+    t = apri("pizze", "ruota-960.webp").resize((lato, lato), Image.LANCZOS)
+    alfa = t.getchannel("A")
+    t = ImageEnhance.Brightness(ImageEnhance.Contrast(t.convert("RGB")).enhance(1.3)).enhance(0.92)
+    t.putalpha(alfa)
+    salva(t, "impasto")
+    salva(apri("pizze", "margherita-960.webp").resize((lato, lato), Image.LANCZOS), "forno")
+
+    t = Image.new("RGBA", (540, lato))
+    # (ingrediente, lato, giro, centro): il porcino sta davanti
+    for nome, m, giro, x, y in (("rucola", 218, 20, 404, 146), ("pomodorino", 218, -12, 116, 172), ("porcino", 250, 8, 258, 150)):
+        p = apri("volano", f"{nome}.webp").rotate(giro, Image.BICUBIC, expand=True)
+        k = m / 320
+        p = p.resize((round(p.width * k), round(p.height * k)), Image.LANCZOS)
+        ombra = Image.new("RGBA", t.size)
+        ombra.paste((36, 17, 10, 90), (round(x - p.width / 2), round(y - p.height / 2 + 7)), p.getchannel("A"))
+        t = Image.alpha_composite(t, ombra.filter(ImageFilter.GaussianBlur(6)))
+        sopra = Image.new("RGBA", t.size)
+        sopra.paste(p, (round(x - p.width / 2), round(y - p.height / 2)), p)
+        t = Image.alpha_composite(t, sopra)
+    salva(t.crop(t.getbbox()), "ingredienti")
+
+    path = trova("banco")
+    if not path:
+        return "manca la foto del banco per il cartone"
+    im = ImageOps.exif_transpose(Image.open(path)).convert("RGB")
+    k = im.width / 1000
+    alfa = Image.new("L", im.size)
+    ImageDraw.Draw(alfa).polygon([(x * k, y * k) for x, y in CARTONE], fill=255)
+    im.putalpha(alfa.filter(ImageFilter.GaussianBlur(1.5)))
+    im = im.crop(alfa.getbbox())
+    salva(im.resize((round(im.width * lato / im.height), lato), Image.LANCZOS), "cartone")
+    return "ok"
+
+
 def main():
     solo = set(sys.argv[1:])
     scelto = lambda n: not solo or n in solo  # noqa: E731
@@ -323,6 +369,10 @@ def main():
         esito = ruota(p) if p else "manca ancora"
         errori += bool(p) and not esito.startswith("ok")
         print(f"{'ruota':12} {esito}")
+    if scelto("frase"):
+        esito = frase()
+        errori += not esito.startswith("ok")
+        print(f"{'frase':12} {esito}")
     if scelto("volano"):
         p = trova("volano")
         esito = volano(p) if p else "manca ancora"

@@ -439,21 +439,20 @@ const renderGusti = (root) => vetrina.map((v) => `<label class="gusto"><input ty
 
 const renderMisure = () => [['normale', 'Normale', 'price'], ['maxi', 'Maxi', 'maxi']].map(([id, label, k]) => `<label class="misura"><input type="radio" name="misura" id="${id}" value="${id}"${id === 'normale' ? ' checked' : ''} autocomplete="off"><b>${label}</b>${vetrina.map((v) => `<span class="prezzo v${v.n} num">${price(v[k]).replace(',00', '')} €</span>`).join('')}</label>`).join('\n            ');
 
-// La frase: «[foto]» diventa una foto piccola dentro la riga
+// La frase: «[foto]» diventa una figura scontornata dentro la riga (scripts/foto.py frase)
 function renderFrase(root) {
   return home.frase.map((x) => {
     if (!x.foto) return esc(typo(x.testo));
-    const gen = existsSync(join(PIZZE_DIR, `pillola-${x.foto}.webp`));
     const parole = esc(typo(x.testo)).split(' ');
     const ultima = parole.pop();
-    return `${parole.join(' ')} <span>${ultima} <img src="${root}assets/pizze/${gen ? 'pillola' : 'prova'}-${x.foto}.webp" width="800" height="320" alt="" loading="lazy" decoding="async"></span>`;
+    return `${parole.join(' ')} <span>${ultima} <img class="frase__${x.foto}" src="${root}assets/pizze/frase-${x.foto}.webp" width="300" height="300" alt="" loading="lazy" decoding="async"></span>`;
   }).join(' ');
 }
 
 const renderVoci = (root) => home.nomi.map(pizzaByName).map((p) => `<li><a class="voce" href="${root}menu/#pizze-${slug(p.name)}"><h3 class="voce__n insegna">${esc(typo(p.name))}</h3><p class="voce__p insegna">${price(p.price)} €</p><p class="voce__i">${esc(typo(p.ingredients.join(', ')))}</p></a></li>`).join('\n          ');
 
 // Se in pagina c'è almeno un'immagine generata lo diciamo in fondo
-const conGenerate = vetrina.some((v) => v.vera) || ['impasto', 'ingredienti'].some((x) => existsSync(join(PIZZE_DIR, `pillola-${x}.webp`))) || home.vetrina.some((v) => v.volano.some(hasVolo)) || home.modi.some((m) => existsSync(join(SRC, 'assets', 'scene', `${m.disegno}.webp`)));
+const conGenerate = vetrina.some((v) => v.vera) || ['impasto', 'ingredienti'].some((x) => existsSync(join(PIZZE_DIR, `frase-${x}.webp`))) || home.vetrina.some((v) => v.volano.some(hasVolo)) || home.modi.some((m) => existsSync(join(SRC, 'assets', 'scene', `${m.disegno}.webp`)));
 const renderLegale = () => `${business.vat ? `<p>P. IVA ${esc(business.vat)}</p>` : ''}${conGenerate ? '<p>Alcune immagini sono illustrative, create con l’intelligenza artificiale sulle ricette del menu.</p>' : ''}<p>Questo sito non usa cookie né strumenti di tracciamento.</p>`;
 
 // ---- Blocchi condivisi e del racconto ----

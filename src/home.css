@@ -944,7 +944,7 @@ a {
 
 .frase {
   font-size: clamp(32px, 10.4vw, 64px);
-  line-height: 1.16;
+  line-height: 1.24;
 }
 
 /* la foto non si stacca mai dalla sua parola */
@@ -952,13 +952,20 @@ a {
   white-space: nowrap;
 }
 
+/* oggetti interi e scontornati: si riconoscono anche grandi come un pollice.
+   Escono un po' dalla riga, ma il margine negativo non la allarga */
 .frase img {
   display: inline-block;
-  width: 2em;
-  height: 0.8em;
-  border-radius: 0.4em;
-  object-fit: cover;
-  vertical-align: -0.1em;
+  width: auto;
+  height: 1.3em;
+  margin-block: -0.3em;
+  vertical-align: -0.03em;
+  filter: drop-shadow(0 0.08em 0.1em rgb(36 17 10 / 0.34));
+}
+
+/* l'ombra dei tre ingredienti è già dentro la figura */
+.frase .frase__ingredienti {
+  filter: none;
 }
 
 /* bordo a onda fra una parte e l'altra */
@@ -1106,7 +1113,11 @@ a {
 @media (min-width: 900px) {
   .frase {
     font-size: clamp(56px, 6.5vw, 104px);
-    line-height: 1.16;
+    line-height: 1.28;
+  }
+
+  .frase__cartone {
+    margin-right: 0.08em;
   }
 }
 
