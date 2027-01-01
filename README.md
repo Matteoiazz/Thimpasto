@@ -50,7 +50,7 @@ Vercel legge `vercel.json`: comando `npm run build`, cartella `dist`.
 
 Finché in `data/thimpasto.json` mancano il dominio confermato (`site.confirmed`) o la partita IVA (`business.vat`), il sito si può vedere e condividere ma chiede ai motori di ricerca di non indicizzarlo. Quando ci sono entrambi, si apre da solo a Google. `npm run release` controlla che non manchi niente.
 
-I QR dei tavoli si generano solo con il dominio definitivo:
+I QR dei tavoli si generano solo con il dominio definitivo. Aprono `/menu/?tavolo`: al posto di "Chiama" c'è la comanda grande da mostrare a chi serve.
 
 ```powershell
 npm run qr

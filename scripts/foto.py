@@ -139,6 +139,8 @@ def pizza(nome, path):
     q.paste(im, ((lato - w) // 2, (lato - h) // 2))
     for s in (960, 480):
         q.resize((s, s), Image.LANCZOS).save(os.path.join(OUT, f"{nome}-{s}.webp"), quality=84, method=6)
+    # la miniatura accanto al nome, nel menu da telefono
+    q.resize((280, 280), Image.LANCZOS).save(os.path.join(OUT, f"{nome}-280.webp"), quality=74, method=6)
     note = []
     if not 0.93 < w / h < 1.07:
         note.append("non è proprio dall'alto (ovale)")

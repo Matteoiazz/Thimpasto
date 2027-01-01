@@ -130,7 +130,8 @@ function renderItem(section, item) {
     ? priceCell(item, 'normale', item.price, name) + priceCell(item, 'maxi', item.maxi, name)
     : priceCell(item, 'unico', item.price, name);
   return `
-            <li class="${cls}" id="${id}" data-id="${id}" data-name="${esc(name)}"${foto ? ` data-foto="../assets/pizze/${foto}-960.webp"` : ''}${section.id === 'pizze' ? ` data-strati="${strati(item).join(' ')}"` : ''}${tags.length ? ` data-tags="${tags.join(' ')}"` : ''} data-text="${esc(text)}">
+            <li class="${cls}" id="${id}" data-id="${id}" data-name="${esc(name)}"${foto ? ` data-foto="../assets/pizze/${foto}-960.webp"` : ''}${section.id === 'pizze' ? ` data-strati="${strati(item).join(' ')}"` : ''}${tags.length ? ` data-tags="${tags.join(' ')}"` : ''} data-text="${esc(text)}">${foto ? `
+              <img class="item__foto" src="../assets/pizze/${foto}-280.webp" width="280" height="280" alt="" loading="lazy" decoding="async">` : ''}
               <div class="item__text">
                 <p class="item__name">${esc(name)}${item.house ? ' <span class="item__tag">porta il nostro nome</span>' : ''}</p>
                 ${ings.length ? `<p class="item__ing">${esc(ings.join(', '))}</p>` : ''}
@@ -150,7 +151,11 @@ function renderFinder() {
               <label class="chip"><input type="radio" name="finder-f" value="${v}"${i === 0 ? ' checked' : ''}><span>${l}</span></label>`).join('');
   return `
           <div class="finder" data-finder hidden>
-            <div class="search">
+            <div class="finder__riga">
+            <button class="cerca" type="button" aria-expanded="false" aria-controls="finder-cerca" data-cerca>
+              <svg class="icon cerca__apri" aria-hidden="true"><use href="#i-search"></use></svg><svg class="icon cerca__chiudi" aria-hidden="true"><use href="#i-x"></use></svg><span class="vh" data-cerca-t>Cerca tra le pizze</span>
+            </button>
+            <div class="search" id="finder-cerca">
               <label class="vh" for="finder-q">Cerca tra le pizze per nome o ingrediente</label>
               <svg class="icon search__icon" aria-hidden="true"><use href="#i-search"></use></svg>
               <input class="search__input" id="finder-q" type="search" placeholder="Cerca: porcini, ’nduja…" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" data-finder-q>
@@ -161,6 +166,7 @@ function renderFinder() {
             <fieldset class="chips">
               <legend class="vh">Mostra</legend>${chips}
             </fieldset>
+            </div>
             <button class="gira" type="button" aria-haspopup="dialog" data-gira hidden>
               <img src="../assets/pizze/ruota-144.webp" width="72" height="72" alt="" decoding="async">
               <span class="gira__t"><small>Non sai scegliere?</small> <span class="insegna">Scelgo io.</span></span>
@@ -593,7 +599,7 @@ function renderPage(page) {
     flavours: renderFlavours(),
     names: renderNames(),
     gallery: renderGallery(page.root),
-    menuPhoto: picture('pomodorini', page.root, 'menu__photo', '(min-width: 1024px) 40vw, 0px', true),
+    menuPhoto: picture('pomodorini', page.root, 'menu__photo', '(min-width: 1024px) 40vw, 0px'),
     house: renderHouse(),
     piatti: renderPiatti(page.root),
     ricette: renderRicette(),
@@ -609,6 +615,7 @@ function renderPage(page) {
     tabs: renderTabs(),
     menu: menu.sections.map(renderSection).join('\n'),
     legal: menu.legal.map((l) => `<p>${esc(l)}</p>`).join('\n            '),
+    fotoIllustrative: allPizze.some((p) => hasFoto(slug(p.name))) ? '<p>Le foto delle pizze sono illustrative, create con l’intelligenza artificiale sulle ricette del menu.</p>' : '',
     hoursRows: renderHoursRows(),
     hoursShort: hoursShort(),
     menuUpdated: esc(updatedLabel()),

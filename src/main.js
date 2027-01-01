@@ -300,6 +300,17 @@
     };
     finder.hidden = false;
 
+    // Col telefono ricerca e filtri stanno in una riga sola, che resta sotto le linguette
+    const riga = $('.finder__riga', finder);
+    const cerca = $('[data-cerca]', finder);
+    const stretto = window.matchMedia('(max-width: 1023px)');
+    // se la riga è già incollata in alto, il risultato si vede dall'inizio
+    const daCapo = () => {
+      if (!stretto.matches || riga.getBoundingClientRect().top > $('.tabs').getBoundingClientRect().bottom + 1) return;
+      const su = $('#pizze .items').getBoundingClientRect().top - riga.getBoundingClientRect().bottom;
+      if (su < 80) window.scrollBy({ top: su, behavior: 'instant' });
+    };
+
     // «patata» trova «patate», «oliva» trova «olive»
     const matches = (text, term) => text.includes(term) || (/^.{4,}[aeio]$/.test(term) && text.includes(term.slice(0, -1)));
 
@@ -318,18 +329,37 @@
       if (cols) cols.hidden = shown === 0;
       const [one, many] = label[tag] || label[''];
       announce(shown ? `${shown} ${shown === 1 ? one : many}` : 'Nessuna pizza corrisponde alla ricerca');
+      daCapo();
     };
+    const apriCerca = (si) => {
+      riga.classList.toggle('is-cerca', si);
+      cerca.setAttribute('aria-expanded', String(si));
+      $('[data-cerca-t]', cerca).textContent = si ? 'Chiudi la ricerca' : 'Cerca tra le pizze';
+      // un filtro nascosto non deve togliere pizze alla ricerca, e viceversa
+      if (q.value || !radios[0].checked) { q.value = ''; radios[0].checked = true; apply(); }
+      if (si) q.focus();
+    };
+    cerca.addEventListener('click', () => apriCerca(!riga.classList.contains('is-cerca')));
 
     q.addEventListener('input', apply);
-    radios.forEach((r) => r.addEventListener('change', apply));
+    const file = $('.chips', finder);
+    radios.forEach((r) => r.addEventListener('change', () => {
+      apply();
+      // il filtro scelto non resta tagliato dal bordo
+      const c = r.parentNode;
+      file.scrollTo({ left: c.offsetLeft - file.offsetLeft - (file.clientWidth - c.offsetWidth) / 2, behavior: reduceMotion ? 'auto' : 'smooth' });
+    }));
     clear.addEventListener('click', () => { q.value = ''; apply(); q.focus(); });
     $('[data-finder-reset]').addEventListener('click', () => {
       q.value = '';
       radios[0].checked = true;
       apply();
-      q.focus();
+      (q.offsetParent ? q : cerca).focus();
     });
-    q.addEventListener('keydown', (e) => { if (e.key === 'Escape' && q.value) { q.value = ''; apply(); } });
+    q.addEventListener('keydown', (e) => {
+      if (e.key !== 'Escape') return;
+      if (q.value) { q.value = ''; apply(); } else if (riga.classList.contains('is-cerca')) { apriCerca(false); cerca.focus(); }
+    });
   }
 
   /* ---------- Scorrimento morbido (solo mouse e trackpad) ----------
@@ -361,7 +391,7 @@
     window.addEventListener('wheel', (e) => {
       if (e.ctrlKey || e.defaultPrevented || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
       // i pannelli con scorrimento proprio scorrono da soli
-      const inner = e.target.closest('.comanda__panel, .tabs__list, .chips, .ruota');
+      const inner = e.target.closest('.comanda__panel, .tabs__list, .chips, dialog');
       if (inner && (inner.open || inner.scrollHeight > inner.clientHeight)) return;
       e.preventDefault();
       const unit = e.deltaMode === 1 ? 40 : e.deltaMode === 2 ? window.innerHeight : 1;
@@ -395,6 +425,7 @@
   const titleEl = $('[data-comanda-title]', comanda);
   const subEl = $('[data-comanda-sub]', comanda);
   const SIZE = { normale: '', maxi: 'maxi', unico: '' };
+  const FORMATO = { normale: 'Normale', maxi: 'Maxi', unico: 'Prezzo' };
 
   const TTL = 8 * 60 * 60 * 1000; // la comanda vale per una serata
   let order = [];
@@ -427,7 +458,7 @@
     btn.dataset.name = li.dataset.name;
     btn.dataset.size = size;
     btn.dataset.price = span.dataset.price;
-    btn.innerHTML = `<span class="price__n">${$('.price__n', span).textContent}${RING}</span><span class="price__qty" aria-hidden="true"></span>`;
+    btn.innerHTML = `${size === 'unico' ? '' : `<span class="price__f">${FORMATO[size]}</span>`}<span class="price__n">${$('.price__n', span).textContent}${RING}</span><span class="price__qty" aria-hidden="true"></span>`;
     span.replaceWith(btn);
     buttons.set(key, btn);
   });
@@ -536,7 +567,7 @@
     const tabsBottom = $('.tabs').getBoundingClientRect().bottom;
     const visible = () => [...buttons.values()].find((b) => {
       const r = b.getBoundingClientRect();
-      return r.height && r.top > tabsBottom + 48 && r.bottom < comanda.getBoundingClientRect().top;
+      return r.height && r.top > tabsBottom + 56 && r.bottom < comanda.getBoundingClientRect().top;
     });
     const run = (b) => {
       if (!b || order.length) return;
@@ -587,6 +618,136 @@
   document.documentElement.classList.add('has-comanda');
   render();
 
+  // I prezzi di una pizza come bottoni grandi: gli stessi nella scheda e nella roulette
+  function mettiPrezzi(li, dove, nota, classe) {
+    dove.innerHTML = '';
+    $$('button.price', li).forEach((b) => {
+      const p = document.createElement('button');
+      p.type = 'button';
+      p.className = classe;
+      p.innerHTML = `<span>${FORMATO[b.dataset.size]}</span> <b>${euro(Number(b.dataset.price))} €</b>`;
+      const quante = () => (order.find((l) => l.key === b.dataset.key) || { qty: 0 }).qty;
+      if (quante()) p.dataset.n = `×${quante()}`;
+      p.addEventListener('click', () => {
+        add(b.dataset.key, b.dataset.name, b.dataset.size, Number(b.dataset.price));
+        const qty = quante();
+        p.classList.add('is-on');
+        p.dataset.n = `×${qty}`;
+        nota.textContent = `In comanda: ${qty} × ${b.dataset.name}${b.dataset.size === 'maxi' ? ' maxi' : ''}.`;
+      });
+      dove.appendChild(p);
+    });
+  }
+
+  /* ---------- La pizza da vicino ----------
+     Tocchi una riga e la pizza si apre grande, con i prezzi da mettere in comanda.
+     Si chiude con la X, toccando fuori, con Esc o trascinandola giù. */
+  const scheda = $('[data-scheda]');
+  if (scheda && scheda.showModal) {
+    const foglio = $('[data-scheda-foglio]', scheda);
+    const grande = Object.assign(new Image(960, 960), { className: 'scheda__foto', decoding: 'async' });
+    foglio.prepend(grande);
+
+    const apri = (li) => {
+      const nome = li.dataset.name;
+      const mini = $('.item__foto', li);
+      // intanto che arriva la foto grande si vede la miniatura, che c'è già
+      grande.style.backgroundImage = mini ? `url("${mini.currentSrc || mini.src}")` : '';
+      grande.src = li.dataset.foto;
+      grande.alt = `Pizza ${nome}, foto illustrativa`;
+      $('.scheda__nome', scheda).textContent = nome;
+      $('[data-scheda-ing]', scheda).textContent = ($('.item__ing', li) || {}).textContent || '';
+      const nota = $('[data-scheda-nota]', scheda);
+      nota.textContent = 'Tocca il prezzo e va in comanda.';
+      mettiPrezzi(li, $('[data-scheda-prezzi]', scheda), nota, 'scheda__prezzo');
+      foglio.style.translate = '';
+      scheda.showModal();
+      scheda.scrollTop = 0;
+    };
+
+    $$('#pizze .item[data-foto]').forEach((li) => {
+      const nome = $('.item__name', li);
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'item__apri';
+      b.setAttribute('aria-haspopup', 'dialog');
+      b.textContent = li.dataset.name;
+      b.insertAdjacentHTML('beforeend', '<span class="vh">, guardala da vicino</span>');
+      nome.firstChild.replaceWith(b);
+      b.addEventListener('click', () => apri(li));
+    });
+
+    $('[data-scheda-chiudi]', scheda).addEventListener('click', () => scheda.close());
+    scheda.addEventListener('click', (e) => { if (e.target === scheda) scheda.close(); });
+
+    let da = null;
+    let giu = 0;
+    foglio.addEventListener('touchstart', (e) => {
+      da = e.touches.length === 1 && scheda.scrollTop <= 0 ? e.touches[0].clientY : null;
+      giu = 0;
+    }, { passive: true });
+    foglio.addEventListener('touchmove', (e) => {
+      if (da === null) return;
+      giu = Math.max(0, e.touches[0].clientY - da);
+      foglio.style.transition = 'none';
+      foglio.style.translate = giu > 6 ? `0 ${giu}px` : '';
+    }, { passive: true });
+    const lascia = () => {
+      foglio.style.transition = '';
+      if (da !== null && giu > 96) scheda.close();
+      else foglio.style.translate = '';
+      da = null;
+    };
+    foglio.addEventListener('touchend', lascia);
+    foglio.addEventListener('touchcancel', () => { giu = 0; lascia(); });
+  }
+
+  /* ---------- Al tavolo ----------
+     Il QR dei tavoli apre /menu/?tavolo: lì non serve chiamare, serve far leggere la comanda
+     a chi prende l'ordine. Vale finché la scheda del browser resta aperta. */
+  let alTavolo = new URLSearchParams(window.location.search).has('tavolo');
+  try {
+    if (alTavolo) sessionStorage.setItem('thimpasto-tavolo', '1');
+    alTavolo = alTavolo || sessionStorage.getItem('thimpasto-tavolo') === '1';
+  } catch (e) { /* navigazione privata: vale solo per questa pagina */ }
+  document.documentElement.classList.toggle('al-tavolo', alTavolo);
+
+  const mostra = $('[data-mostra]');
+  if (mostra && mostra.showModal) {
+    const posto = [...buttons.keys()]; // nell'ordine del menu: prima le pizze, in fondo le bibite
+    const COSA = { dolci: 'Pizza dolce', fresine: 'Fresina calda' };
+    let sveglio = null;
+    const altre = () => { $('[data-mostra-altre]', mostra).hidden = mostra.scrollHeight - mostra.scrollTop - mostra.clientHeight < 8; };
+    mostra.addEventListener('scroll', altre, { passive: true });
+    const apriMostra = () => {
+      if (!order.length) { demo(); return; }
+      const righe = [...order].sort((a, b) => posto.indexOf(a.key) - posto.indexOf(b.key));
+      const daMangiare = righe.filter((l) => !l.key.startsWith('bibite')).reduce((s, l) => s + l.qty, 0);
+      $('#mostra-t').textContent = daMangiare > 1 ? 'Ecco cosa prendiamo.' : 'Ecco cosa prendo.';
+      const lista = $('[data-mostra-lista]', mostra);
+      lista.innerHTML = '';
+      righe.forEach((l) => {
+        const li = document.createElement('li');
+        const sotto = [COSA[l.key.split('-')[0]], l.size === 'maxi' ? 'Maxi' : ''].filter(Boolean).join(', ');
+        li.innerHTML = `<span class="mostra__n insegna">${l.qty}</span><span class="mostra__v insegna"></span>${sotto ? `<span class="mostra__s">${sotto}</span>` : ''}`;
+        $('.mostra__v', li).textContent = l.name;
+        lista.appendChild(li);
+      });
+      $('[data-mostra-totale]', mostra).textContent = `${euro(righe.reduce((s, l) => s + l.qty * l.price, 0))} €`;
+      mostra.classList.remove('is-lunga');
+      mostra.showModal();
+      mostra.scrollTop = 0;
+      // se è lunga si stringe; se ancora non ci sta, lo dice: chi serve non deve saltare niente
+      mostra.classList.toggle('is-lunga', mostra.scrollHeight > mostra.clientHeight + 1);
+      altre();
+      // lo schermo non si spegne mentre chi serve sta leggendo
+      if (navigator.wakeLock) navigator.wakeLock.request('screen').then((w) => { if (mostra.open) sveglio = w; else w.release(); }).catch(() => {});
+    };
+    $$('[data-mostra-apri]').forEach((b) => b.addEventListener('click', apriMostra));
+    $('[data-mostra-chiudi]', mostra).addEventListener('click', () => mostra.close());
+    mostra.addEventListener('close', () => { if (sveglio) { sveglio.release(); sveglio = null; } });
+  }
+
   /* ---------- La roulette ----------
      La ruota è l'impasto steso, con sei nomi intorno. Ogni nome cambia quando passa in basso,
      nascosto dal pannello: così girano tutte le pizze e non solo sei. Gira solo tra quelle
@@ -595,6 +756,7 @@
   const gira = $('[data-gira]');
   if (!ruota || !gira || !ruota.showModal) return;
   gira.hidden = false;
+  makeRoom(); // adesso che il bottone si vede, la barra sa se lo copre
 
   const NOMI = 6;
   const PASSO = 360 / NOMI;
@@ -799,21 +961,7 @@
     ricetta.firstChild.textContent = ing ? `${li.dataset.name}:` : li.dataset.name;
     ricetta.lastChild.textContent = ing ? `${ing.textContent}.` : '';
     nota.textContent = 'Tocca il prezzo e la metto in comanda.';
-    prezzi.innerHTML = '';
-    $$('button.price', li).forEach((b) => {
-      const p = document.createElement('button');
-      p.type = 'button';
-      p.className = 'ruota__prezzo';
-      const misura = b.dataset.size === 'maxi' ? 'Maxi' : 'Normale';
-      p.innerHTML = `<span>${misura}</span> <b>${euro(Number(b.dataset.price))} €</b>`;
-      p.addEventListener('click', () => {
-        add(b.dataset.key, b.dataset.name, b.dataset.size, Number(b.dataset.price));
-        const { qty } = order.find((l) => l.key === b.dataset.key);
-        p.classList.add('is-on');
-        nota.textContent = `In comanda: ${qty} × ${b.dataset.name}${b.dataset.size === 'maxi' ? ' maxi' : ''}.`;
-      });
-      prezzi.appendChild(p);
-    });
+    mettiPrezzi(li, prezzi, nota, 'ruota__prezzo');
     tela.width = 0;
     foto.hidden = !li.dataset.foto;
     if (foto.hidden) condisci(li);

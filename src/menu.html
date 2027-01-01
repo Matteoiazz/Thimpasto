@@ -14,7 +14,10 @@
         <span class="topbar__mark"><span class="mark__th">Th</span><span class="mark__impasto">impasto</span></span>
         <span class="vh">, torna alla home</span>
       </a>
-      {{@status}}
+      <div class="topbar__qui">
+        <span class="topbar__titolo insegna" aria-hidden="true">Il menu</span>
+        {{@status}}
+      </div>
     </div>
   </header>
 
@@ -50,20 +53,24 @@
 
           <div class="menu__legal">
             {{@legal}}
+            <p class="menu__agg">Prezzi aggiornati al {{@menuUpdated}}.</p>
+            {{@fotoIllustrative}}
           </div>
 
           <aside class="order-box" aria-labelledby="order-box-title">
             <div class="order-box__text">
               <h2 class="order-box__title" id="order-box-title">Hai scelto?</h2>
-              <p>Si ordina per telefono: asporto oppure domicilio gratuito, escluso il sabato.</p>
-              <p class="order-box__today" data-today>{{@hoursShort}}</p>
+              <p class="solo-casa">Si ordina per telefono: asporto oppure domicilio gratuito, escluso il sabato.</p>
+              <p class="order-box__today solo-casa" data-today>{{@hoursShort}}</p>
+              <p class="solo-tavolo">Fai leggere la comanda a chi serve.</p>
             </div>
             <div class="order-box__actions">
-              <a class="btn btn--fire btn--lg" href="tel:{{business.phone}}">
+              <button class="btn btn--fire btn--lg solo-tavolo" type="button" data-mostra-apri>Mostra la comanda</button>
+              <a class="btn btn--fire btn--lg solo-casa" href="tel:{{business.phone}}">
                 <svg class="icon" aria-hidden="true"><use href="#i-phone"></use></svg>
                 <span class="num">{{business.phoneDisplay}}</span>
               </a>
-              <a class="btn btn--line" href="{{business.directions}}" target="_blank" rel="noopener">
+              <a class="btn btn--line solo-casa" href="{{business.directions}}" target="_blank" rel="noopener">
                 <svg class="icon" aria-hidden="true"><use href="#i-navigation"></use></svg>
                 <span>Via S. Marco, Casole Bruzio</span>
                 <span class="vh">(indicazioni, si apre Google Maps)</span>
@@ -90,17 +97,44 @@
       </button>
       <div class="comanda__panel" id="comanda-panel" data-comanda-panel hidden>
         <ol class="comanda__list" data-comanda-list></ol>
-        <p class="comanda__hint">È solo un promemoria, non viene inviato. Al tavolo mostralo a chi ti serve; da casa chiama e leggilo. Totale indicativo, aggiunte escluse.</p>
+        <p class="comanda__hint">È solo un promemoria, non viene inviato. <span class="solo-casa">Da casa chiama e leggilo, al tavolo mostralo a chi serve. </span>Totale indicativo, aggiunte escluse.</p>
         <div class="comanda__actions">
-          <a class="btn btn--fire" href="tel:{{business.phone}}">
+          <button class="btn btn--fire solo-tavolo" type="button" aria-haspopup="dialog" data-mostra-apri>Mostrala a chi serve</button>
+          <a class="btn btn--fire solo-casa" href="tel:{{business.phone}}">
             <svg class="icon" aria-hidden="true"><use href="#i-phone"></use></svg>
             <span>Chiama <span class="num">{{business.phoneDisplay}}</span></span>
           </a>
+          <button class="btn btn--line solo-casa" type="button" aria-haspopup="dialog" data-mostra-apri>Mostrala al tavolo</button>
           <button class="comanda__clear" type="button" data-comanda-clear>Svuota la comanda</button>
         </div>
       </div>
     </div>
   </aside>
+
+  <!-- La pizza da vicino: si apre toccando una riga del menu (main.js) -->
+  <dialog class="scheda" aria-labelledby="scheda-t" data-scheda>
+    <button class="scheda__chiudi" type="button" data-scheda-chiudi>
+      <svg class="icon" aria-hidden="true"><use href="#i-x"></use></svg><span class="vh">Torna al menu</span>
+    </button>
+    <div class="scheda__foglio" data-scheda-foglio>
+      <h2 class="scheda__nome insegna" id="scheda-t"></h2>
+      <p class="scheda__ing" data-scheda-ing></p>
+      <div class="scheda__prezzi" data-scheda-prezzi></div>
+      <p class="scheda__nota" aria-live="polite" data-scheda-nota></p>
+      <p class="scheda__ill">Foto illustrativa</p>
+    </div>
+  </dialog>
+
+  <!-- La comanda grande, da girare verso chi serve -->
+  <dialog class="mostra" aria-labelledby="mostra-t" data-mostra>
+    <h2 class="mostra__t insegna" id="mostra-t"></h2>
+    <ul class="mostra__lista" role="list" data-mostra-lista></ul>
+    <div class="mostra__piede">
+      <p class="mostra__altre" data-mostra-altre hidden>Scorri, la comanda continua.</p>
+      <p class="mostra__tot"><span>Totale indicativo</span> <b class="insegna" data-mostra-totale></b></p>
+      <button class="mostra__chiudi" type="button" data-mostra-chiudi>Torna al menu</button>
+    </div>
+  </dialog>
 
   <!-- Non sai scegliere? La ruota è l'impasto steso, i nomi arrivano dal menu (main.js) -->
   <dialog class="ruota" aria-labelledby="ruota-t" data-ruota>

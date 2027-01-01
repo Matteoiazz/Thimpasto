@@ -1,7 +1,7 @@
 // QR per i tavoli: genera il codice e i segnaposto da stampare (A4 con 4 cartoncini A6).
-// Il QR apre direttamente la lista delle pizze (/menu/): chi è seduto vede subito il menu.
-// Uso:  npm run qr                                 -> usa site.url di data/thimpasto.json + "/menu/"
-//       npm run qr -- --url https://.../menu/       -> indirizzo esplicito (usa il dominio definitivo!)
+// Il QR apre /menu/?tavolo: il menu, con la comanda da mostrare a chi serve al posto di "Chiama".
+// Uso:  npm run qr                                 -> usa site.url di data/thimpasto.json + "/menu/?tavolo"
+//       npm run qr -- --url https://.../menu/?tavolo  -> indirizzo esplicito (usa il dominio definitivo!)
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -17,8 +17,8 @@ const argUrl = (() => {
   const i = process.argv.indexOf('--url');
   return i > -1 ? process.argv[i + 1] : null;
 })();
-const url = argUrl || `${site.url.replace(/\/$/, '')}/menu/`;
-const shown = url.replace(/^https?:\/\//, '').replace(/\/$/, '');
+const url = argUrl || `${site.url.replace(/\/$/, '')}/menu/?tavolo`;
+const shown = url.replace(/^https?:\/\//, '').replace(/\?.*$/, '').replace(/\/$/, '');
 const draft = !argUrl && !site.confirmed;
 
 // Matrice del QR -> un solo path SVG, moduli quadrati e nitidi, 4 moduli di margine.
@@ -105,5 +105,5 @@ if (browser) {
   }
 }
 if (draft) {
-  console.log(`\nATTENZIONE: il QR usa ${url}, dominio NON confermato: i segnaposto riportano "BOZZA".\nPrima di stampare, rigenera con il dominio definitivo:\n  npm run qr -- --url https://dominio-definitivo.it/menu/`);
+  console.log(`\nATTENZIONE: il QR usa ${url}, dominio NON confermato: i segnaposto riportano "BOZZA".\nPrima di stampare, rigenera con il dominio definitivo:\n  npm run qr -- --url https://dominio-definitivo.it/menu/?tavolo`);
 }
