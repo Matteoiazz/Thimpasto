@@ -37,7 +37,7 @@ PIZZE = ("thimpasto", "primavera", "valentina", "zuccosa",
 GIRA = {"thimpasto": 150, "marinara": 200, "acciughe": 75, "cardinale": 290, "nonna-elvira": 130, "salame": 235,
         "mattia": 40, "2-0": 165, "carletto": 260, "capricciosa": 110, "callipo": 325, "siciliana": 215, "thimoty": 95,
         "girasole": 180, "patate": 55, "bro": 250, "cece": 140, "4-formaggi": 300, "renee": 20, "vegetariana": 205,
-        "botte-donato": 120, "spensierata": 275}
+        "botte-donato": 120, "spensierata": 275, "focaccia": 60, "marano": 230}
 # sotto queste è rimasto un filo di piatto, grigio perché sta in ombra
 PIATTO = ("bro", "girasole", "reginella", "spensierata")
 SCENE = ("impasto", "ingredienti", "forno")
